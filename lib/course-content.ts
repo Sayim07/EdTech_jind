@@ -187,11 +187,25 @@ function examChanged(row: ExamSettings, next: ExamSettings) {
 }
 
 /** Existing ids are kept; drafts created in the browser (new-xxx) get a real UUID so children can reference them. */
-const realId = (id: string) => (isNew(id) ? crypto.randomUUID() : id);
+function stableUuid(seed: string): string {
+  // Deterministic 128-bit hash (cyrb128-style) shaped like a UUID: the same draft id in the same course always maps to the same row id.
+  let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+  for (let i = 0; i < seed.length; i++) {
+    const k = seed.charCodeAt(i);
+    h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+    h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+    h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+    h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+  }
+  const hex = [h1, h2, h3, h4].map((n) => (n >>> 0).toString(16).padStart(8, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
 
 export async function syncCourseContent(courseId: string, content: CourseContentDraft): Promise<string | null> {
   const problem = validateContent(content);
   if (problem) return problem;
+
+  const realId = (id: string) => (isNew(id) ? stableUuid(`${courseId}:${id}`) : id);
 
   const [dbModules, dbCourseTests] = await Promise.all([
     prisma.module.findMany({
@@ -312,27 +326,29 @@ export async function syncCourseContent(courseId: string, content: CourseContent
   const deleteAssignments = [...dbAssignments.keys()].filter((id) => !keepAssignments.has(id));
   const deleteTests = [...dbTests.keys()].filter((id) => !keepTests.has(id));
 
-  // Batch (array) transaction: sent as one round trip, so it does not rely on a long-lived interactive
-  // transaction, which the Cloudflare Workers runtime closes early ("Transaction not found").
+  // Plain awaited writes in dependency order. Interactive transactions are closed early on Cloudflare Workers, and every step
+  // here is idempotent (stable ids, skipDuplicates, diff-based updates), so a retry after a failure never duplicates anything.
   const replaceIds = questionReplacements.filter((r) => !newTests.some((t) => t.id === r.testId)).map((r) => r.testId);
   const questionRowsAll = questionReplacements.flatMap((r) => r.rows.map((q) => ({ ...q, testId: r.testId })));
-  const ops: any[] = [];
-  // Parents first when creating, children first when removing. Deleting a module cascades to what is inside it.
-  if (deleteTests.length) ops.push(prisma.mcqTest.deleteMany({ where: { id: { in: deleteTests } } }));
-  if (deleteAssignments.length) ops.push(prisma.assignment.deleteMany({ where: { id: { in: deleteAssignments } } }));
-  if (deleteLessons.length) ops.push(prisma.lesson.deleteMany({ where: { id: { in: deleteLessons } } }));
-  if (deleteModules.length) ops.push(prisma.module.deleteMany({ where: { id: { in: deleteModules } } }));
-  if (newModules.length) ops.push(prisma.module.createMany({ data: newModules }));
-  for (const u of moduleUpdates) ops.push(prisma.module.update({ where: { id: u.id }, data: u.data }));
-  if (newLessons.length) ops.push(prisma.lesson.createMany({ data: newLessons }));
-  for (const u of lessonUpdates) ops.push(prisma.lesson.update({ where: { id: u.id }, data: u.data }));
-  if (newAssignments.length) ops.push(prisma.assignment.createMany({ data: newAssignments }));
-  for (const u of assignmentUpdates) ops.push(prisma.assignment.update({ where: { id: u.id }, data: u.data }));
-  if (newTests.length) ops.push(prisma.mcqTest.createMany({ data: newTests }));
-  for (const u of testUpdates) ops.push(prisma.mcqTest.update({ where: { id: u.id }, data: u.data }));
-  if (replaceIds.length) ops.push(prisma.mcqQuestion.deleteMany({ where: { testId: { in: replaceIds } } }));
-  if (questionRowsAll.length) ops.push(prisma.mcqQuestion.createMany({ data: questionRowsAll }));
-  if (ops.length) await prisma.$transaction(ops);
+  // Children first when removing. Deleting a module cascades to what is inside it.
+  if (deleteTests.length) await prisma.mcqTest.deleteMany({ where: { id: { in: deleteTests } } });
+  if (deleteAssignments.length) await prisma.assignment.deleteMany({ where: { id: { in: deleteAssignments } } });
+  if (deleteLessons.length) await prisma.lesson.deleteMany({ where: { id: { in: deleteLessons } } });
+  if (deleteModules.length) await prisma.module.deleteMany({ where: { id: { in: deleteModules } } });
+  // Parents first when creating.
+  if (newModules.length) await prisma.module.createMany({ data: newModules, skipDuplicates: true });
+  for (const u of moduleUpdates) await prisma.module.update({ where: { id: u.id }, data: u.data });
+  if (newLessons.length) await prisma.lesson.createMany({ data: newLessons, skipDuplicates: true });
+  for (const u of lessonUpdates) await prisma.lesson.update({ where: { id: u.id }, data: u.data });
+  if (newAssignments.length) await prisma.assignment.createMany({ data: newAssignments, skipDuplicates: true });
+  for (const u of assignmentUpdates) await prisma.assignment.update({ where: { id: u.id }, data: u.data });
+  if (newTests.length) await prisma.mcqTest.createMany({ data: newTests, skipDuplicates: true });
+  for (const u of testUpdates) await prisma.mcqTest.update({ where: { id: u.id }, data: u.data });
+  if (replaceIds.length) await prisma.mcqQuestion.deleteMany({ where: { testId: { in: replaceIds } } });
+  if (questionRowsAll.length) {
+    await prisma.mcqQuestion.deleteMany({ where: { testId: { in: [...new Set(questionRowsAll.map((q) => q.testId))] } } });
+    await prisma.mcqQuestion.createMany({ data: questionRowsAll });
+  }
 
   return null;
 }

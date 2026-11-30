@@ -117,7 +117,9 @@ export async function PATCH(
     return NextResponse.json({ success: true, course: updatedCourse, content: savedContent });
   } catch (err: any) {
     console.error('Update course error:', err);
-    return NextResponse.json({ error: 'Failed to update course' }, { status: 500 });
+    // Admin-only route: include the real cause so a failed save is diagnosable instead of a blank "Failed".
+    const detail = String(err?.message || err).split('\n').filter(Boolean).slice(-3).join(' ').slice(0, 300);
+    return NextResponse.json({ error: `Failed to update course: ${detail}` }, { status: 500 });
   }
 }
 

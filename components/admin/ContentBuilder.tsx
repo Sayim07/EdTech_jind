@@ -13,13 +13,11 @@ import {
   FolderPlus,
   Headphones,
   Layers,
-  Link2,
   PencilLine,
   Plus,
   PlayCircle,
   Presentation,
   Trash2,
-  UploadCloud,
 } from 'lucide-react';
 import { TestDraft, blankTest, validateTest } from '@/lib/mcq';
 import {
@@ -545,27 +543,9 @@ function LessonRow({ lesson: l, open, first, last, onToggle, onChange, onMove, o
 
         {isVideo && (
           <div className="md:col-span-2 space-y-3">
-            <div role="group" aria-label="Video source" className="inline-flex p-1 rounded-full bg-gray-100">
-              {(
-                [
-                  ['YOUTUBE', 'YouTube link', Link2],
-                  ['VIDEO', 'Upload a video', UploadCloud],
-                ] as const
-              ).map(([value, label, Icon]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={l.type === value}
-                  onClick={() => patch({ type: value, videoUrl: l.type === value ? l.videoUrl : '' })}
-                  className={`h-8 px-3.5 rounded-full text-sm font-semibold inline-flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_#e3eeff] ${l.type === value ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-700 hover:text-gray-900'}`}
-                >
-                  <Icon className="w-3.5 h-3.5" aria-hidden /> {label}
-                </button>
-              ))}
-            </div>
-            {l.type === 'YOUTUBE' ? (
+            {l.type !== 'VIDEO' || !l.videoUrl ? (
               <Field id={`lu-${l.id}`} label="YouTube URL" hint={l.videoUrl && !isYouTube(l.videoUrl) ? undefined : 'Students watch it inside the classroom.'}>
-                <input id={`lu-${l.id}`} value={l.videoUrl} onChange={(e) => patch({ videoUrl: e.target.value })} className={fieldCls} placeholder="https://www.youtube.com/watch?v=..." inputMode="url" />
+                <input id={`lu-${l.id}`} value={l.videoUrl} onChange={(e) => patch({ type: 'YOUTUBE', videoUrl: e.target.value })} className={fieldCls} placeholder="https://www.youtube.com/watch?v=..." inputMode="url" />
                 {l.videoUrl && !isYouTube(l.videoUrl) && <p className="text-xs text-red-700 mt-1">This does not look like a YouTube link.</p>}
               </Field>
             ) : (

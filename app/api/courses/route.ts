@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
         level: level || 'All Levels',
         category: category ? String(category).trim() : 'History & Food',
         thumbnail: thumbnail && thumbnail.trim() !== '' ? thumbnail.trim() : null,
-        published: true,
+        published: body.published === true,
         instructorId: instructor.id,
         instructorName: instructor.name,
         totalHours: body.totalHours ? parseFloat(body.totalHours) || null : null,

@@ -312,33 +312,27 @@ export async function syncCourseContent(courseId: string, content: CourseContent
   const deleteAssignments = [...dbAssignments.keys()].filter((id) => !keepAssignments.has(id));
   const deleteTests = [...dbTests.keys()].filter((id) => !keepTests.has(id));
 
-  await prisma.$transaction(
-    async (tx) => {
-      // Parents first when creating, children first when removing. Deleting a module cascades to what is inside it.
-      if (deleteTests.length) await tx.mcqTest.deleteMany({ where: { id: { in: deleteTests } } });
-      if (deleteAssignments.length) await tx.assignment.deleteMany({ where: { id: { in: deleteAssignments } } });
-      if (deleteLessons.length) await tx.lesson.deleteMany({ where: { id: { in: deleteLessons } } });
-      if (deleteModules.length) await tx.module.deleteMany({ where: { id: { in: deleteModules } } });
-
-      if (newModules.length) await tx.module.createMany({ data: newModules });
-      for (const u of moduleUpdates) await tx.module.update({ where: { id: u.id }, data: u.data });
-
-      if (newLessons.length) await tx.lesson.createMany({ data: newLessons });
-      for (const u of lessonUpdates) await tx.lesson.update({ where: { id: u.id }, data: u.data });
-
-      if (newAssignments.length) await tx.assignment.createMany({ data: newAssignments });
-      for (const u of assignmentUpdates) await tx.assignment.update({ where: { id: u.id }, data: u.data });
-
-      if (newTests.length) await tx.mcqTest.createMany({ data: newTests });
-      for (const u of testUpdates) await tx.mcqTest.update({ where: { id: u.id }, data: u.data });
-
-      const replaceIds = questionReplacements.filter((r) => !newTests.some((t) => t.id === r.testId)).map((r) => r.testId);
-      if (replaceIds.length) await tx.mcqQuestion.deleteMany({ where: { testId: { in: replaceIds } } });
-      const rows = questionReplacements.flatMap((r) => r.rows.map((q) => ({ ...q, testId: r.testId })));
-      if (rows.length) await tx.mcqQuestion.createMany({ data: rows });
-    },
-    { timeout: 120_000, maxWait: 20_000 },
-  );
+  // Batch (array) transaction: sent as one round trip, so it does not rely on a long-lived interactive
+  // transaction, which the Cloudflare Workers runtime closes early ("Transaction not found").
+  const replaceIds = questionReplacements.filter((r) => !newTests.some((t) => t.id === r.testId)).map((r) => r.testId);
+  const questionRowsAll = questionReplacements.flatMap((r) => r.rows.map((q) => ({ ...q, testId: r.testId })));
+  const ops: any[] = [];
+  // Parents first when creating, children first when removing. Deleting a module cascades to what is inside it.
+  if (deleteTests.length) ops.push(prisma.mcqTest.deleteMany({ where: { id: { in: deleteTests } } }));
+  if (deleteAssignments.length) ops.push(prisma.assignment.deleteMany({ where: { id: { in: deleteAssignments } } }));
+  if (deleteLessons.length) ops.push(prisma.lesson.deleteMany({ where: { id: { in: deleteLessons } } }));
+  if (deleteModules.length) ops.push(prisma.module.deleteMany({ where: { id: { in: deleteModules } } }));
+  if (newModules.length) ops.push(prisma.module.createMany({ data: newModules }));
+  for (const u of moduleUpdates) ops.push(prisma.module.update({ where: { id: u.id }, data: u.data }));
+  if (newLessons.length) ops.push(prisma.lesson.createMany({ data: newLessons }));
+  for (const u of lessonUpdates) ops.push(prisma.lesson.update({ where: { id: u.id }, data: u.data }));
+  if (newAssignments.length) ops.push(prisma.assignment.createMany({ data: newAssignments }));
+  for (const u of assignmentUpdates) ops.push(prisma.assignment.update({ where: { id: u.id }, data: u.data }));
+  if (newTests.length) ops.push(prisma.mcqTest.createMany({ data: newTests }));
+  for (const u of testUpdates) ops.push(prisma.mcqTest.update({ where: { id: u.id }, data: u.data }));
+  if (replaceIds.length) ops.push(prisma.mcqQuestion.deleteMany({ where: { testId: { in: replaceIds } } }));
+  if (questionRowsAll.length) ops.push(prisma.mcqQuestion.createMany({ data: questionRowsAll }));
+  if (ops.length) await prisma.$transaction(ops);
 
   return null;
 }

@@ -56,7 +56,7 @@ export function CourseBuilder({ mode, course, initialContent, categories, instru
   const [price, setPrice] = useState(String(course?.price ?? 0));
   const [originalPrice, setOriginalPrice] = useState(course?.originalPrice ? String(course.originalPrice) : '');
   const [thumbnail, setThumbnail] = useState(course?.thumbnail ?? '');
-  const [published, setPublished] = useState(course?.published ?? true);
+  const [published, setPublished] = useState(course?.published ?? false);
   const [totalHours, setTotalHours] = useState(course?.totalHours ? String(course.totalHours) : '');
   const [faqs, setFaqs] = useState<FaqDraft[]>(parseFaqs(course?.faqs));
   const [content, setContent] = useState<CourseContentDraft>(initialContent);
@@ -95,7 +95,7 @@ export function CourseBuilder({ mode, course, initialContent, categories, instru
 
   const contentProblem = useMemo(() => validateContent(content), [content]);
 
-  const save = async (e?: React.FormEvent) => {
+  const save = async (e?: React.FormEvent, forceDraft = false) => {
     e?.preventDefault();
     setError('');
     if (!title.trim()) return setError('Give the course a title.');
@@ -104,6 +104,7 @@ export function CourseBuilder({ mode, course, initialContent, categories, instru
     if (contentProblem) return setError(contentProblem);
 
     setSaving(true);
+    if (forceDraft) setPublished(false);
     try {
       const payload = {
         title: title.trim(),
@@ -115,7 +116,7 @@ export function CourseBuilder({ mode, course, initialContent, categories, instru
         category: category.trim(),
         instructorId: instructorId || null,
         thumbnail: thumbnail.trim() || null,
-        published,
+        published: forceDraft ? false : published,
         totalHours: totalHours ? parseFloat(totalHours) : null,
         faqs,
         content,
@@ -319,10 +320,15 @@ export function CourseBuilder({ mode, course, initialContent, categories, instru
               <span className="text-gray-600">{mode === 'create' ? 'Fill in the basics, then add content.' : 'All changes saved'}</span>
             )}
           </p>
+          <div className="flex items-center gap-2 shrink-0">
+          <button type="button" onClick={() => save(undefined, true)} disabled={saving || (mode === 'edit' && !dirty && !published)} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-800 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0056d2] disabled:opacity-50">
+            Save draft
+          </button>
           <button type="submit" disabled={saving || (mode === 'edit' && !dirty)} className={primaryBtn}>
             {saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <Save className="w-4 h-4" aria-hidden />}
-            {saving ? 'Saving...' : mode === 'create' ? 'Create course' : 'Save changes'}
+            {saving ? 'Saving...' : mode === 'create' ? (published ? 'Create & publish' : 'Create course') : published ? 'Save & keep live' : 'Save changes'}
           </button>
+          </div>
         </div>
       </div>
 

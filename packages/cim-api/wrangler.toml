@@ -2,7 +2,8 @@
 name = "cimindia-platform"
 main = "src/index.js"
 compatibility_date = "2026-06-01"
-# Set account_id after `npx wrangler login`, so a deploy can never land in another account.
+# The Singhveeta account. The wrangler login also reaches other accounts, so this stays set.
+account_id = "655a1a4689c436ba2a0875c51284a43a"
 
 # Daily clean-up of old proctoring photos (2.30 am India time)
 [triggers]
@@ -36,11 +37,11 @@ id = "00000000000000000000000000000000"
 name = "cimindia-platform"
 vars = { ALLOWED_ORIGINS = "", APP_DOWNLOAD_URL = "" }
 
-# The ids below are filled in when the database and storage are created on the CIM Cloudflare account.
+# The database and storage of the new site.
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "cimindia"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "f98b6d9b-2092-4725-84bf-eaf6ecd828c1"
 
 [[env.production.r2_buckets]]
 binding = "BUCKET"
@@ -48,7 +49,7 @@ bucket_name = "cimindia-files"
 
 [[env.production.kv_namespaces]]
 binding = "FILES"
-id = "00000000000000000000000000000000"
+id = "b8b8dc298d1a474c9bfda41c32c7b920"
 
 [env.production.ai]
 binding = "AI"

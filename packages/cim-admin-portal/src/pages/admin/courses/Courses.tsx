@@ -47,7 +47,7 @@ export default function Courses() {
         title="Courses"
         subtitle="Build courses with video lectures, PDFs and assignments."
         actions={
-          <Button asChild className="h-11 rounded-full px-5 font-semibold">
+          <Button asChild className="h-11 px-5 font-semibold">
             <Link to={panelPath('/courses/new')}>
               <Plus /> Create course
             </Link>

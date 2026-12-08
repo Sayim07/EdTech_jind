@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/kit';
 import { SUBJECTS } from 'cim-atoms';
 import { Button } from 'cim-atoms';
 import { reCalculateQuestionsCount } from '@/hooks/admin/reCalculateQuestionsCount';
@@ -11,10 +12,11 @@ function Subjects() {
   const { mutateAsync: recalculateQuestions, isPending: calculatingQuestions } = reCalculateQuestionsCount();
 
   return (
-    <div className='max-w-6xl mx-auto'>
+    <div>
+      <PageHeader title="Question bank" subtitle="Choose a subject to manage its chapters, topics and questions." />
       <QuestionSearch />
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         {SUBJECTS.map((subject) => (
           <SubjectCard key={subject} subject={subject} />
         ))}
@@ -26,24 +28,24 @@ function Subjects() {
         </Link>
 
         <Link to={panelPath('/review')}>
-          <Button size="lg">Questions for Review</Button>
+          <Button size="lg" variant="outline">Questions for review</Button>
         </Link>
 
         {hasSection(panelOf(window.location.pathname), panelPath('/feedbacks')) && (
           <Link to={panelPath('/feedbacks')}>
-            <Button size="lg">Show feedbacks</Button>
+            <Button size="lg" variant="outline">Reported questions</Button>
           </Link>
         )}
 
         {hasSection(panelOf(window.location.pathname), panelPath('/users')) && (
           <Link to={panelPath('/users')}>
-            <Button size="lg">Users</Button>
+            <Button size="lg" variant="outline">Staff</Button>
           </Link>
         )}
 
-        <Button size="lg" onClick={() => { recalculateQuestions(); }} loading={calculatingQuestions} disabled={calculatingQuestions}>Re-Calculate Questions</Button>
+        <Button size="lg" variant="outline" onClick={() => { recalculateQuestions(); }} loading={calculatingQuestions} disabled={calculatingQuestions}>Recalculate question counts</Button>
 
-        <Link to={panelPath('/upload')} className="inline-flex h-11 items-center rounded-md border border-border bg-card px-4 text-sm font-medium hover:bg-muted">Bulk upload</Link>
+        <Link to={panelPath('/upload')} className="inline-flex h-10 items-center rounded-md border border-border bg-card px-4 text-sm font-medium hover:bg-muted">Bulk upload</Link>
           <BackupButton />
       </div>
     </div>
@@ -54,12 +56,12 @@ export default Subjects;
 
 const SubjectCard = ({ subject }: { subject: string }) => {
   return (
-    <div className="p-6 shadow-md flex justify-between items-center border bg-card rounded-sm items-center hover:shadow-lg transition-all">
-      <div className="capitalize font-bold text-2xl">{subject}</div>
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 sm:p-5 transition-shadow hover:shadow-md">
+      <div className="capitalize font-bold text-lg">{subject}</div>
 
       <Link to={`${panelPath()}/${subject}`}>
-        <Button className="w-32" size="lg">
-          Visit
+        <Button variant="outline" size="lg" aria-label={`Open ${subject}`}>
+          Open
         </Button>
       </Link>
     </div>

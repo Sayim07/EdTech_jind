@@ -1,3 +1,4 @@
+import { PageHeader, EmptyState } from '@/components/ui/kit';
 import TopicFields from '../../forms/TopicFields';
 import { Chapter } from '../../types/types';
 import { Link, useParams } from 'react-router';
@@ -41,27 +42,26 @@ function Chapters() {
   };
 
   const filteredChapters = chapters.filter((chapter) =>
-    chapter.name.toLowerCase().includes(search),
+    chapter.name.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex justify-between mb-4">
+    <div>
+      <PageHeader title="Chapters" actions={<Button className="h-11 px-5 font-semibold" onClick={() => setOpen(true)}>Add chapter</Button>} />
+      <div className="mb-4">
         <input
           placeholder="Search"
-          className="p-2 px-4 min-w-72 border rounded-sm"
+          aria-label="Search" className="h-11 w-full max-w-sm rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onChange={(e) => setSearch(e.target.value)}
         />
-
-        <Button onClick={() => setOpen(true)}>Create Chapter</Button>
       </div>
 
       {loading && <CimLoader fullPage />}
-      {!loading && chapters.length == 0  && (<div>No chapters found</div>)}
+      {!loading && chapters.length == 0  && (<EmptyState title="No chapters yet" />)}
       {filteredChapters.map(chapter => (
         <div
           key={chapter.id}
-          className="shadow-sm bg-muted p-4 mb-3 border rounded-sm"
+          className="mb-3 rounded-xl border border-border bg-card p-4 sm:p-5"
         >
           <div className="flex items-center justify-between">
             <Link
@@ -74,16 +74,16 @@ function Chapters() {
             </Link>
 
             <div className="flex justify-evenly gap-2">
-              <Button className="w-28 py-3py-3 " onClick={() => handleEdit(chapter)}>
+              <Button variant="outline" className="w-24" onClick={() => handleEdit(chapter)}>
                 Edit
               </Button>
 
               <ConfirmDialog
                 title="Are you absolutely sure?"
-                description="This action cannot be undone. This will permanently this chapter and all the topics and questions attached to it"
+                description="This action cannot be undone. This will permanently delete this chapter and all the topics and questions attached to it"
                 action={() => deleteMutation.mutateAsync(chapter.id)}
               >
-                <Button className="w-28 bg-red-400 py-2 hover:bg-red-300">
+                <Button className="w-24 bg-destructive text-white hover:bg-destructive/90">
                   Delete
                 </Button>
               </ConfirmDialog>

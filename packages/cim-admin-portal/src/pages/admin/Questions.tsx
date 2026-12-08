@@ -1,3 +1,4 @@
+import { PageHeader, EmptyState } from '@/components/ui/kit';
 import { useState } from 'react';
 import { Question } from '../../types/types';
 import { useNavigate, useParams } from 'react-router';
@@ -53,23 +54,22 @@ function Questions() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="flex justify-between mb-4">
+    <div>
+      <PageHeader title="Questions" actions={<Button className="h-11 px-5 font-semibold" onClick={handleCreate}>Add question</Button>} />
+      <div className="mb-4">
         <input
           placeholder="Search"
-          className="p-2 px-4 min-w-72 border rounded-sm"
+          aria-label="Search" className="h-11 w-full max-w-sm rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onChange={(e) => setSearch(e.target.value)}
         />
-
-        <Button onClick={handleCreate}>Create Question</Button>
       </div>
 
       {loading && <CimLoader fullPage />}
-      {!loading && questions.length == 0 && (<div>No questions found</div>)}
+      {!loading && questions.length == 0 && (<EmptyState title="No questions yet" />)}
       {filteredQuestions.map((question, index) => (
         <div
           key={question.id}
-          className="shadow-sm mb-3 border bg-muted p-4"
+          className="mb-3 rounded-xl border border-border bg-card p-4 sm:p-5"
         >
           <div className="flex justify-between gap-2 flex-wrap md:flex-nowrap">
             <div
@@ -89,14 +89,14 @@ function Questions() {
                     updateQuestionTopic(question.id, topic)
                   }
                 />
-                <Button onClick={() => handleEdit(question)}>Edit</Button>
+                <Button variant="outline" onClick={() => handleEdit(question)}>Edit</Button>
                 <ConfirmDialog
                   title="Are you absolutely sure?"
-                  description="This action cannot be undone. This will permanently this quesion"
+                  description="This action cannot be undone. This will permanently delete this question."
                   action={() => deleteMutation.mutateAsync(question)}
                 >
                   <Button
-                    className="w-28 bg-red-400 hover:bg-red-300"
+                    className="w-24 bg-destructive text-white hover:bg-destructive/90"
                     loading={setMutation.isPending}
                     disabled={setMutation.isPending}
                   >

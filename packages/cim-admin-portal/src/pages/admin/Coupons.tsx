@@ -81,7 +81,7 @@ export default function Coupons() {
         title="Coupons"
         subtitle="Discount codes students enter at checkout."
         actions={
-          <Button className="h-11 rounded-full px-5 font-semibold" onClick={() => { setError(''); setDraft(EMPTY); }}>
+          <Button className="h-11 px-5 font-semibold" onClick={() => { setError(''); setDraft(EMPTY); }}>
             <Plus /> New coupon
           </Button>
         }

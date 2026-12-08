@@ -51,7 +51,7 @@ const FACULTY_SECTIONS: Record<string, string | null> = {
 export const AREA_NAMES: Record<string, string> = {
   courses: 'Courses and test series',
   questions: 'Question bank',
-  papers: 'Past papers',
+  papers: 'Previous-year papers',
   assignments: 'Assignments',
   proctoring: 'Proctoring',
   announcements: 'Announcements',

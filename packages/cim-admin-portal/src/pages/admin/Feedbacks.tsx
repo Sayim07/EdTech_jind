@@ -1,3 +1,4 @@
+import { PageHeader, EmptyState } from '@/components/ui/kit';
 import {
   Button,
   Dialog,
@@ -15,7 +16,6 @@ import { FormProvider, useForm } from 'react-hook-form';
 import HookQuestionFields from '@/forms/HookQuestionFields';
 import { setQuestionMutation } from '@/hooks/mutations/setQuestionMutation';
 import { handleError, handleSuccess } from '@/lib/error';
-import clsx from 'clsx';
 import { QuestionId } from '@/components/questions/Difficulty';
 import { useAuthStore } from '@/store/auth';
 import { getDb } from '@/backend/db';
@@ -59,15 +59,19 @@ export default function Feedbacks() {
   }, [fetchNextPage, loading, hasNext]);
 
   return (
-    <div className="w-full max-w-6xl mx-auto">
-      <div className='flex justify-end mb-2'>
-        <div className='flex gap-2 items-center'>
-          <div>Show resolved</div>
-          <Switch checked={status} onCheckedChange={setStatus} aria-label="Show resolved reports" />
-        </div>
-      </div>
+    <div>
+      <PageHeader
+        title="Reported questions"
+        subtitle="Problems students reported in questions."
+        actions={
+          <label className="flex items-center gap-2 text-sm font-medium">
+            Show resolved
+            <Switch checked={status} onCheckedChange={setStatus} aria-label="Show resolved reports" />
+          </label>
+        }
+      />
       <div>
-        {items.length === 0 && <p className="py-8 text-center text-muted-foreground">{status ? 'No resolved reports.' : 'No open reports.'}</p>}
+        {items.length === 0 && !loading && <EmptyState title={status ? 'No resolved reports' : 'No open reports'} />}
         {items.map(item => <FeedbackCard feedback={item} key={item.id} toggleResolved={() => toggleResolved(item.id, !item.resolved)} />)}
         <div ref={loaderRef} style={{ height: '1px' }}></div>
       </div>
@@ -81,9 +85,9 @@ const FeedbackCard = ({ feedback, toggleResolved }: { feedback: Feedback, toggle
   // Teachers without the question bank can read and resolve, but not edit
   const mayEdit = user?.role !== 'faculty' || !user.areas || user.areas.includes('questions');
   return (
-    <div className="relative w-full bg-muted p-4 rounded-sm mb-2 border shadow-sm">
+    <div className="relative mb-3 w-full rounded-xl border border-border bg-card p-4 sm:p-5">
       {feedback.resolved && (
-        <div className="absolute top-2 right-2 bg-green-600 rounded-full text-white">
+        <div className="absolute top-2 right-2 rounded-full bg-success text-white">
           <CircleCheck />
         </div>
       )}
@@ -97,7 +101,7 @@ const FeedbackCard = ({ feedback, toggleResolved }: { feedback: Feedback, toggle
 
       <div className="flex justify-end gap-2">
         {mayEdit && <QuestionModal questionId={feedback.questionId} />}
-        <Button className={clsx(feedback.resolved ? 'bg-amber-500 hover:bg-amber-600' : 'bg-green-600 hover:bg-green-700')} onClick={toggleResolved}>{feedback.resolved ? 'Unresolve' : 'Resolve'}</Button>
+        <Button variant={feedback.resolved ? 'outline' : 'default'} onClick={toggleResolved}>{feedback.resolved ? 'Unresolve' : 'Resolve'}</Button>
       </div>
     </div>
   );

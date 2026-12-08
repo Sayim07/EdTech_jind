@@ -1,3 +1,4 @@
+import { PageHeader, EmptyState } from '@/components/ui/kit';
 import TopicFields from '../../forms/TopicFields';
 import { Topic } from '../../types/types';
 import { useTopics } from '../../hooks/useTopics';
@@ -41,7 +42,7 @@ function Topics() {
   };
 
   const filteredTopics = topics.filter((topic) =>
-    topic.name.toLowerCase().includes(search),
+    topic.name.toLowerCase().includes(search.toLowerCase()),
   );
 
   const setMutation = setTopicMutation(
@@ -51,23 +52,22 @@ function Topics() {
   const deleteMutation = deleteTopicMutation(resetForm);
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex justify-between mb-4">
+    <div>
+      <PageHeader title="Topics" actions={<Button className="h-11 px-5 font-semibold" onClick={toggleModal}>Add topic</Button>} />
+      <div className="mb-4">
         <input
           placeholder="Search"
-          className="p-2 px-4 min-w-72 border rounded-sm"
+          aria-label="Search" className="h-11 w-full max-w-sm rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onChange={(e) => setSearch(e.target.value)}
         />
-
-        <Button onClick={toggleModal}>Create Topic</Button>
       </div>
 
       {loading && <CimLoader fullPage />}
-      {!loading && topics.length == 0  && (<div>No topics found</div>)}
+      {!loading && topics.length == 0  && (<EmptyState title="No topics yet" />)}
       {filteredTopics.map(topic => (
         <div
           key={topic.id}
-          className="mb-2 bg-muted border p-4 rounded-sm shadow-sm"
+          className="mb-3 rounded-xl border border-border bg-card p-4 sm:p-5"
         >
           <div className="flex items-center justify-between">
             <Link
@@ -79,16 +79,16 @@ function Topics() {
             </Link>
 
             <div className="flex justify-evenly gap-2">
-              <Button className="w-28" onClick={() => handleEdit(topic)}>
+              <Button variant="outline" className="w-24" onClick={() => handleEdit(topic)}>
                 Edit
               </Button>
 
               <ConfirmDialog
                 title="Are you absolutely sure?"
-                description="This action cannot be undone. This will permanently delete this topics and all the questions attached to it."
+                description="This action cannot be undone. This will permanently delete this topic and all the questions attached to it."
                 action={() => deleteMutation.mutateAsync(topic.id)}
               >
-                <Button className="w-28 bg-red-400 hover:bg-red-300">
+                <Button className="w-24 bg-destructive text-white hover:bg-destructive/90">
                   Delete
                 </Button>
               </ConfirmDialog>

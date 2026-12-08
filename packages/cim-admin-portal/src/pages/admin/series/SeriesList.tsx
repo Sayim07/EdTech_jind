@@ -44,7 +44,7 @@ export default function SeriesList() {
         title="Test series"
         subtitle="Timed MCQ tests built from your question bank. Proctored by default."
         actions={
-          <Button asChild className="h-11 rounded-full px-5 font-semibold">
+          <Button asChild className="h-11 px-5 font-semibold">
             <Link to={panelPath('/test-series/new')}>
               <Plus /> Create test series
             </Link>

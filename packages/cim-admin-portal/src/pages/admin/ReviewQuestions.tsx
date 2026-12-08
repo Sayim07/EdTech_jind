@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/kit';
 import { SUBJECTS } from 'cim-atoms';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -11,7 +12,7 @@ import { panelPath } from '@/lib/panel';
 
 
 const selectClassName =
-  'w-full p-2 px-3 border rounded-sm bg-card capitalize disabled:opacity-50 disabled:cursor-not-allowed';
+  'h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
 
 function ReviewQuestions() {
   const navigate = useNavigate();
@@ -73,19 +74,16 @@ function ReviewQuestions() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">Questions for Review</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Questions marked as needing further review
-            {!loading && ` · ${filteredQuestions.length} shown`}
-          </p>
-        </div>
-        <Link to={panelPath('')}>
-          <Button variant="outline">Back to subjects</Button>
-        </Link>
-      </div>
+    <div>
+      <PageHeader
+        title="Questions for review"
+        subtitle={`Questions marked as needing further review${loading ? '' : ` · ${filteredQuestions.length} shown`}`}
+        actions={
+          <Button asChild variant="outline" className="h-11 px-5">
+            <Link to={panelPath('/question-bank')}>Back to subjects</Link>
+          </Button>
+        }
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <div>
@@ -154,7 +152,7 @@ function ReviewQuestions() {
           <input
             id="review-search"
             placeholder="Search question text or type"
-            className="w-full p-2 px-3 border rounded-sm"
+            className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -172,7 +170,7 @@ function ReviewQuestions() {
       {loading && <CimLoader fullPage />}
 
       {!loading && filteredQuestions.length === 0 && (
-        <div className="border bg-muted/50 p-8 text-center text-muted-foreground rounded-sm">
+        <div className="rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center text-muted-foreground">
           No questions up for review
           {(subject || chapter || topic) && ' with the selected filters'}.
         </div>
@@ -181,7 +179,7 @@ function ReviewQuestions() {
       {filteredQuestions.map((question, index) => (
         <div
           key={question.id}
-          className="shadow-sm mb-3 border bg-muted p-4"
+          className="mb-3 rounded-xl border border-border bg-card p-4 sm:p-5"
         >
           <div className="flex justify-between gap-2 flex-wrap md:flex-nowrap">
             <div className="flex-1 min-w-0">

@@ -96,7 +96,7 @@ function ContentDonut({ counts, total }: { counts: Record<LessonType, number>; t
   let offset = 0;
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
+    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col 2xl:flex-row">
       <svg viewBox="0 0 140 140" className="h-40 w-40 shrink-0 -rotate-90" role="img" aria-label={`${total} lessons by type`}>
         <circle cx="70" cy="70" r={r} fill="none" stroke="var(--muted)" strokeWidth="16" />
         {total > 0 &&
@@ -154,10 +154,10 @@ export default function Dashboard() {
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome back, {first}</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Welcome back, {first}</h2>
           <p className="mt-1 text-sm text-muted-foreground">Here is how Central Institute of Management is doing today.</p>
         </div>
-        <Button asChild className="h-12 rounded-full px-6 font-semibold">
+        <Button asChild className="h-11 px-5 font-semibold">
           <Link to={panelPath('/courses/new')}>
             <Plus /> Create course
           </Link>

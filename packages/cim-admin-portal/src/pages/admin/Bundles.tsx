@@ -132,7 +132,7 @@ export default function Bundles() {
         title="Bundles"
         subtitle="Sell courses and test series together at one price."
         actions={
-          <Button className="h-11 rounded-full px-5 font-semibold" onClick={() => setDraft(EMPTY)}>
+          <Button className="h-11 px-5 font-semibold" onClick={() => setDraft(EMPTY)}>
             <Plus /> Create bundle
           </Button>
         }

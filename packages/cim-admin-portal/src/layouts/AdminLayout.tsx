@@ -54,7 +54,7 @@ const QUESTION_BANK_SUBJECTS: readonly string[] = SUBJECTS;
 const NAV: NavItem[] = [
   { to: '', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/courses', label: 'Courses', icon: BookOpen },
-  { to: '/test-series', label: 'Exams', icon: ClipboardList },
+  { to: '/test-series', label: 'Test series', icon: ClipboardList },
   { to: '/bundles', label: 'Bundles', icon: Package },
   { to: '/enquiries', label: 'Enquiries', icon: MessageSquare },
   { to: '/students', label: 'Students', icon: Users },
@@ -69,7 +69,7 @@ const NAV: NavItem[] = [
     icon: CircleHelp,
     also: [...QUESTION_BANK_SUBJECTS.map((s) => `/${s}`), '/review', '/questions', '/upload'],
   },
-  { to: '/papers', label: 'Past papers', icon: FileText },
+  { to: '/papers', label: 'Previous-year papers', icon: FileText },
   { to: '/feedbacks', label: 'Reported questions', icon: Flag },
   { to: '/applications', label: 'Applications', icon: Inbox },
   { to: '/proctoring', label: 'Proctoring', icon: Camera },
@@ -94,7 +94,7 @@ function titleFor(pathname: string) {
   if (clean.startsWith('/chat')) return 'Chat';
   if (clean.startsWith('/announcements')) return 'Announcements';
   if (clean.startsWith('/live-classes')) return 'Live classes';
-  if (clean.startsWith('/papers')) return 'Past papers';
+  if (clean.startsWith('/papers')) return 'Previous-year papers';
   if (clean.startsWith('/fees')) return 'Fees';
   if (clean.startsWith('/invoices')) return 'Invoice';
   if (clean.startsWith('/upload')) return 'Bulk upload';
@@ -107,7 +107,7 @@ function titleFor(pathname: string) {
   if (clean.startsWith('/payments')) return 'Orders and revenue';
   if (clean.startsWith('/test-series/new')) return 'New test series';
   if (clean.startsWith('/test-series/')) return 'Edit test series';
-  if (clean.startsWith('/test-series')) return 'Exams';
+  if (clean.startsWith('/test-series')) return 'Test series';
   if (clean.startsWith('/bundles')) return 'Bundles';
   if (clean.startsWith('/coupons')) return 'Coupons';
   if (clean.startsWith('/proctoring')) return 'Proctoring';

@@ -43,7 +43,7 @@ export function Header({ hideActionButton }: { hideActionButton?: boolean }) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-4">
           {/* Logo */}
           {hideActionButton ? (
-            <img src={Logo} alt="Central Institute of Management" className="h-9 md:h-11 w-auto" />
+            <span className="flex items-center gap-2.5"><img src={Logo} alt="Central Institute of Management" className="h-10 md:h-12 w-auto" /><span aria-hidden="true" className="text-lg font-extrabold tracking-tight text-primary">CIM<span className="text-brand"> India</span></span></span>
           ) : (
             <button
               type="button"
@@ -51,7 +51,7 @@ export function Header({ hideActionButton }: { hideActionButton?: boolean }) {
               aria-label="Central Institute of Management home"
               className="shrink-0 rounded-md focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <img src={Logo} alt="Central Institute of Management" className="h-9 md:h-11 w-auto" />
+              <span className="flex items-center gap-2.5"><img src={Logo} alt="Central Institute of Management" className="h-10 md:h-12 w-auto" /><span aria-hidden="true" className="text-lg font-extrabold tracking-tight text-primary">CIM<span className="text-brand"> India</span></span></span>
             </button>
           )}
 
@@ -61,8 +61,8 @@ export function Header({ hideActionButton }: { hideActionButton?: boolean }) {
               <NavLink to="/" end className={navLinkClass}>
                 {t('Home')}
               </NavLink>
-              <NavLink to="/explore" className={navLinkClass}>
-                {t('Explore')}
+              <NavLink to="/programmes" className={navLinkClass}>
+                {t('Programmes')}
               </NavLink>
               <NavLink to="/test-series" className={navLinkClass}>
                 {t('Test series')}
@@ -96,6 +96,11 @@ export function Header({ hideActionButton }: { hideActionButton?: boolean }) {
 
           {/* Account */}
           <div className="flex items-center gap-1">
+            {!hideActionButton && (
+              <Button asChild className="hidden h-10 bg-brand px-4 font-semibold text-brand-foreground hover:bg-brand/90 lg:inline-flex">
+                <Link to="/apply">{t('Apply')}</Link>
+              </Button>
+            )}
             {!installed && !hideActionButton && (
               <Button asChild variant="ghost" className="h-10 gap-1.5 px-2.5 font-semibold text-primary">
                 <Link to="/get-app" aria-label={t('Get the app')}>

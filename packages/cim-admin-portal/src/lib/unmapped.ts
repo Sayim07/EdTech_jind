@@ -1,7 +1,8 @@
 import { getDb } from '@/backend/db';
 import { plainText } from '@/lib/sales';
 
-export const SUBJECTS = ['physics', 'chemistry', 'mathematics', 'biology'] as const;
+export { SUBJECTS } from 'cim-atoms';
+import { SUBJECTS } from 'cim-atoms';
 
 export type Problem = 'no_subject' | 'no_chapter' | 'chapter_missing' | 'no_topic' | 'topic_missing' | 'topic_elsewhere';
 

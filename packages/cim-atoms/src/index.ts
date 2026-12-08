@@ -40,3 +40,4 @@ export * from './types/table';
 export * from './types/course';
 export * from './types/commerce';
 export * from './types/site';
+export * from './types/programmes';

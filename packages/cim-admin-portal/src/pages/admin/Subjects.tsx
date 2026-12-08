@@ -1,3 +1,4 @@
+import { SUBJECTS } from 'cim-atoms';
 import { Button } from 'cim-atoms';
 import { reCalculateQuestionsCount } from '@/hooks/admin/reCalculateQuestionsCount';
 import { Link } from 'react-router';
@@ -5,7 +6,6 @@ import { hasSection, panelOf, panelPath } from '@/lib/panel';
 import BackupButton from '@/components/questions/BackupButton';
 import QuestionSearch from '@/components/questions/QuestionSearch';
 
-const SUBJECTS = ['physics', 'chemistry', 'biology', 'mathematics'];
 
 function Subjects() {
   const { mutateAsync: recalculateQuestions, isPending: calculatingQuestions } = reCalculateQuestionsCount();

@@ -48,7 +48,7 @@ const DEFAULTS: Values = {
   title: '',
   subtitle: '',
   description: '',
-  category: 'NEET',
+  category: 'Management',
   price: 0,
   mrp: 0,
   status: 'draft',

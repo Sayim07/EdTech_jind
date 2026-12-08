@@ -1,3 +1,4 @@
+import { SUBJECTS } from 'cim-atoms';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import {
@@ -9,6 +10,7 @@ import {
   GraduationCap,
   IndianRupee,
   Megaphone,
+  Inbox,
   MessagesSquare,
   Settings,
   Camera,
@@ -46,7 +48,7 @@ type NavItem = {
   also?: string[];
 };
 
-const QUESTION_BANK_SUBJECTS = ['physics', 'chemistry', 'biology', 'mathematics'];
+const QUESTION_BANK_SUBJECTS: readonly string[] = SUBJECTS;
 
 // Addresses here are relative to the area: /courses is /admin/courses or /faculty/courses
 const NAV: NavItem[] = [
@@ -68,6 +70,7 @@ const NAV: NavItem[] = [
   },
   { to: '/papers', label: 'Past papers', icon: FileText },
   { to: '/feedbacks', label: 'Reported questions', icon: Flag },
+  { to: '/applications', label: 'Applications', icon: Inbox },
   { to: '/messages', label: 'Messages', icon: MessageSquare },
   { to: '/proctoring', label: 'Proctoring', icon: Camera },
   { to: '/payments', label: 'Orders', icon: CreditCard, also: ['/invoices'] },
@@ -99,6 +102,7 @@ function titleFor(pathname: string) {
   if (clean.startsWith('/website')) return 'Website';
   if (clean.startsWith('/submissions')) return 'Assignments';
   if (clean.startsWith('/feedbacks')) return 'Reported questions';
+  if (clean.startsWith('/applications')) return 'Applications';
   if (clean.startsWith('/messages')) return 'Messages';
   if (clean.startsWith('/payments')) return 'Orders and revenue';
   if (clean.startsWith('/test-series/new')) return 'New test series';

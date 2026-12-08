@@ -36,8 +36,7 @@ export function ContactSection() {
         <div className="md:col-span-5">
           <img src={Logo} alt="Central Institute of Management" className="h-12 w-auto mb-4" />
           <p className="text-sm text-muted-foreground leading-relaxed mb-5 max-w-md">
-            Central Institute of Management provides academic guidance and structured practice tests for
-            NEET and JEE aspirants.
+            Management and professional programmes for students and working people, in India and abroad.
           </p>
 
           <ContactDetails className="" iconClass="h-5 w-5 text-primary" />
@@ -47,7 +46,7 @@ export function ContactSection() {
         <div className="md:col-span-7">
           <h2 id="contact-heading" className="text-lg font-bold mb-1">Send us a message</h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Questions about the tests or coaching? We will get back to you.
+            Questions about a programme or admission? We will get back to you.
           </p>
 
           <form onSubmit={handleSubmit(postMessage)} className="space-y-4">

@@ -1,36 +1,38 @@
-import { HomeHero } from '../components/Home/HomeHero';
 import { Banners, NoticeLine } from '../components/Home/Banners';
-import { AppSection, Features, FreeZone, Goals, JoinCall, TestExperience } from '../components/Home/MoreSections';
-import { ContinueBanner, HowItWorks, ProductRails, StatsStrip } from '../components/Home/HomeSections';
+import { ContinueBanner, ProductRails } from '../components/Home/HomeSections';
 import { StudentDashboardWidget } from '../components/Home/StudentDashboardWidget';
 import { PracticeBrowser } from '../components/Home/PracticeBrowser';
-import AboutSection from '../components/Home/AboutSection';
+import { AdmissionSteps, LandingHero, Leadership, ProgrammeDirectory, StudyOnline, VerifyBox } from '../components/Home/Landing';
 import { FaqSection } from '../components/Home/FaqSection';
-import { VisitSection } from '../components/Home/VisitSection';
 import { ContactSection } from '@/components/Footer';
+
+const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 
 function Home() {
   return (
     <>
-      <NoticeLine />
-      <Banners />
-      <HomeHero />
-      <ContinueBanner />
-      <StudentDashboardWidget />
-      <StatsStrip />
-      <FreeZone />
-      <ProductRails />
-      <PracticeBrowser />
-      <Features />
-      <Goals />
-      <TestExperience />
-      <AppSection />
-      <HowItWorks />
-      <AboutSection />
-      <FaqSection />
-      <JoinCall />
-      <VisitSection />
-      <ContactSection />
+      <div className={wrap}>
+        <NoticeLine />
+        <Banners />
+        <ContinueBanner />
+      </div>
+      <LandingHero />
+      <div className={wrap}>
+        <StudentDashboardWidget />
+      </div>
+      <ProgrammeDirectory />
+      <StudyOnline />
+      <div className={wrap}>
+        <ProductRails />
+        <PracticeBrowser />
+      </div>
+      <AdmissionSteps />
+      <Leadership />
+      <div className={wrap}>
+        <VerifyBox />
+        <FaqSection />
+        <ContactSection />
+      </div>
     </>
   );
 }

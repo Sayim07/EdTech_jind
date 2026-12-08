@@ -1,3 +1,4 @@
+import { SUBJECTS } from 'cim-atoms';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { Button, Label, CimLoader } from 'cim-atoms';
@@ -8,7 +9,6 @@ import { useStudentChapters } from '@/hooks/useStudentChapters';
 import { useStudentTopics } from '@/hooks/useStudentTopics';
 import { WrongAnswerItem } from '@/types/result';
 
-const SUBJECTS = ['physics', 'chemistry', 'biology', 'mathematics'];
 
 const selectClassName =
   'w-full p-2 px-3 border rounded-sm bg-card capitalize disabled:opacity-50 disabled:cursor-not-allowed';

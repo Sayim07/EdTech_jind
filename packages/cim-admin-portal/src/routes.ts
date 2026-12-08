@@ -18,6 +18,7 @@ const Courses = lazy(() => import('./pages/admin/courses/Courses'));
 const CourseEditor = lazy(() => import('./pages/admin/courses/CourseEditor'));
 const Students = lazy(() => import('./pages/admin/Students'));
 const Submissions = lazy(() => import('./pages/admin/Submissions'));
+const Applications = lazy(() => import('./pages/admin/Applications'));
 const Messages = lazy(() => import('./pages/admin/Messages'));
 const Payments = lazy(() => import('./pages/admin/Payments'));
 const Unmapped = lazy(() => import('./pages/admin/Unmapped'));
@@ -71,6 +72,7 @@ const adminChildren = [
   { path: 'settings', Component: Settings },
   { path: 'website', Component: Website },
   { path: 'submissions', Component: Submissions },
+  { path: 'applications', Component: Applications },
   { path: 'messages', Component: Messages },
   { path: 'payments', Component: Payments },
   { path: 'test-series', Component: SeriesList },

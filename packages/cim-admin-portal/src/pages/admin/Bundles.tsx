@@ -46,7 +46,7 @@ const EMPTY: Draft = {
   title: '',
   subtitle: '',
   description: '',
-  category: 'NEET',
+  category: 'Management',
   price: '',
   mrp: '',
   status: 'draft',

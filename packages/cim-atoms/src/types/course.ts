@@ -140,5 +140,5 @@ export const LESSON_TYPE_LABEL: Record<LessonType, string> = {
   test: 'Test',
 };
 
-export const COURSE_CATEGORIES = ['NEET', 'JEE', 'Foundation', 'Boards', 'Other'] as const;
-export const COURSE_LEVELS = ['Class 9', 'Class 10', 'Class 11', 'Class 12', 'Dropper', 'All levels'] as const;
+export const COURSE_CATEGORIES = ['Management', 'Finance', 'Marketing', 'Technology', 'Health', 'Law', 'Education', 'Travel', 'Food History', 'Other'] as const;
+export const COURSE_LEVELS = ['Certificate', 'Diploma', 'Advanced Diploma', 'Beginner', 'All levels'] as const;

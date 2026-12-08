@@ -1,3 +1,4 @@
+import { SUBJECTS } from 'cim-atoms';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -77,7 +78,7 @@ export default function QuestionSearch() {
         />
         <NativeSelect aria-label="Subject" className="sm:w-44" value={subject} onChange={(e) => setSubject(e.target.value)}>
           <option value="">All subjects</option>
-          {['physics', 'chemistry', 'biology', 'mathematics'].map((s) => (
+          {SUBJECTS.map((s) => (
             <option key={s} value={s} className="capitalize">
               {s}
             </option>

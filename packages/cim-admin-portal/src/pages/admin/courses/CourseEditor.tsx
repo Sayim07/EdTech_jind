@@ -31,7 +31,7 @@ const DEFAULTS: Values = {
   title: '',
   subtitle: '',
   description: '',
-  category: 'NEET',
+  category: 'Management',
   level: 'Class 11',
   language: 'English',
   instructor: 'Surajit Sir',

@@ -1,13 +1,13 @@
 {
   "name": "Central Institute of Management",
   "short_name": "CIM India",
-  "description": "NEET and JEE preparation from Kolkata: free chapter practice, proctored test series with rank and report, video courses and an Android app.",
+  "description": "Central Institute of Management, India: 49 management and professional programmes, online admission, video courses, proctored tests and certificates.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#232378",
+  "theme_color": "#0e1a3c",
   "lang": "en-IN",
   "categories": ["education"],
   "shortcuts": [

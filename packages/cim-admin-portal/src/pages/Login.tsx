@@ -65,16 +65,18 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-muted/40 px-4 py-10">
-      <div className="w-full max-w-md rounded-lg border border-border bg-card p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col items-center text-center">
-          <img src={Logo} alt="Central Institute of Management" className="h-12 w-auto mb-4" />
+    <div className="min-h-dvh bg-[#0b1433] sm:flex sm:items-center sm:justify-center sm:px-4 sm:py-10">
+      {/* Phones: brand header with the form on a sheet. Wider screens: a centred card. */}
+      <div className="w-full sm:max-w-md sm:overflow-hidden sm:rounded-3xl sm:shadow-2xl">
+        <div className="flex flex-col items-center px-6 pb-14 pt-8 text-center text-white">
+          <span className="mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-xl">
+            <img src={Logo} alt="Central Institute of Management" className="w-[84%]" />
+          </span>
           <h1 className="text-2xl font-extrabold tracking-tight">{PANEL_NAMES[panel]} sign in</h1>
-          <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-            {INTRO[panel]}
-          </p>
+          <p className="mt-1 max-w-xs text-sm text-white/80">{INTRO[panel]}</p>
         </div>
 
+        <div className="-mt-8 min-h-[60dvh] rounded-t-[2rem] bg-card px-5 pb-8 pt-6 sm:min-h-0 sm:px-8">
         <form className="mt-6 space-y-4" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
@@ -138,6 +140,7 @@ export default function Login() {
         <p className="mt-5 pt-4 border-t border-border text-xs text-muted-foreground flex items-center justify-center gap-1.5">
           <ShieldCheck className="w-4 h-4 text-success" /> Access is limited to {panel === 'admin' ? 'admin' : `${panel} and admin`} accounts
         </p>
+        </div>
       </div>
     </div>
   );

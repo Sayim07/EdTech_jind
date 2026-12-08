@@ -53,6 +53,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
   --color-success: var(--success);
@@ -68,8 +70,10 @@
   --card-foreground: oklch(0.2 0.03 270);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.03 270);
-  /* Brand: deep indigo from the CIM India logo */
-  --primary: oklch(0.32 0.14 275);
+  /* Brand: deep navy, with the red of the CIM emblem */
+  --brand: oklch(0.53 0.215 27);
+  --brand-foreground: oklch(0.99 0 0);
+  --primary: oklch(0.29 0.09 263);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.955 0.012 275);
   --secondary-foreground: oklch(0.3 0.1 275);
@@ -77,7 +81,7 @@
   --muted-foreground: oklch(0.48 0.02 270);
   --accent: oklch(0.94 0.02 275);
   --accent-foreground: oklch(0.3 0.12 275);
-  /* Brand: gold from the logo wordmark */
+  /* Warm highlight for use on navy */
   --gold: oklch(0.7 0.12 88);
   --gold-foreground: oklch(0.25 0.05 88);
   --success: oklch(0.52 0.13 150);

@@ -114,6 +114,14 @@ export async function canRead(ctx, parts, data) {
 }
 
 const CONTACT_FIELDS = ['name', 'email', 'contact', 'message'];
+const APPLICATION_FIELDS = ['name', 'email', 'phone', 'programme', 'programmeId', 'qualification', 'city', 'dob', 'message', 'status', 'createdAt'];
+
+/** An admission application from the public website: known fields only, bounded, always starting as "new". */
+export const validApplication = (a) =>
+  Object.entries(a).every(([k, v]) => APPLICATION_FIELDS.includes(k) && (k === 'createdAt' || (typeof v === 'string' && v.length <= 1000))) &&
+  ['name', 'email', 'phone', 'programme'].every((k) => typeof a[k] === 'string' && a[k].trim()) &&
+  a.status === 'new';
+
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /** What a teacher who is not an admin may change. */
@@ -155,6 +163,7 @@ export async function canWrite(ctx, op, parts, before, after) {
       after.message.length < 2000
     );
   }
+  if (root === 'applications') return op === 'create' && parts.length === 2 && validApplication(after);
   if (!user) return false;
   if (isTeacher(user) && (await teacherMay(ctx, op, parts, before, after))) return true;
 

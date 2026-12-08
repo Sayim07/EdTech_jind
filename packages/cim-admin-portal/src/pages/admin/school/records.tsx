@@ -81,10 +81,10 @@ export function Papers() {
       title="Previous-year papers"
       subtitle="PDFs that logged-in students can open."
       addLabel="Add a paper"
-      defaults={{ status: 'published', exam: 'NEET' }}
+      defaults={{ status: 'published', exam: 'Diploma' }}
       fields={[
         { name: 'title', label: 'Title', required: true },
-        { name: 'exam', label: 'Exam', hint: 'NEET, JEE Main, WBJEE, Boards…', required: true },
+        { name: 'exam', label: 'Exam', hint: 'Certificate, Diploma, Entrance…', required: true },
         { name: 'year', label: 'Year', type: 'number', required: true },
         { name: 'subject', label: 'Subject' },
         { name: 'filePath', label: 'PDF', type: 'file', required: true },

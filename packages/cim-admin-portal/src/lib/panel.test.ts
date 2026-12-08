@@ -23,7 +23,7 @@ describe('staff areas', () => {
     for (const path of ['/faculty', '/faculty/payments', '/faculty/coupons', '/faculty/users', '/faculty/messages', '/faculty/system', '/faculty/fees', '/faculty/settings', '/faculty/students'])
       expect(hasSection('faculty', path)).toBe(false);
     expect(hasSection('faculty', '/faculty/courses')).toBe(true);
-    expect(hasSection('faculty', '/faculty/physics')).toBe(true);
+    expect(hasSection('faculty', '/faculty/management')).toBe(true);
     expect(hasSection('faculty', '/faculty/chat')).toBe(true);
     expect(hasSection('faculty', '/faculty/batches')).toBe(true);
     expect(hasSection('developer', '/developer/system')).toBe(true);

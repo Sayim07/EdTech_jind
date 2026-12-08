@@ -36,6 +36,8 @@ const MyProgress = lazy(() => school().then((m) => ({ default: m.MyProgress })))
 const Invoice = lazy(() => school().then((m) => ({ default: m.Invoice })));
 const Papers = lazy(() => school().then((m) => ({ default: m.Papers })));
 const Account = lazy(() => import('./pages/account/Account'));
+const Apply = lazy(() => import('./pages/public/Apply'));
+const Programmes = lazy(() => import('./pages/public/Programmes'));
 const GetTheApp = lazy(() => import('./pages/public/GetTheApp'));
 const verify = () => import('./pages/public/Verify');
 const VerifyCertificate = lazy(() => verify().then((m) => ({ default: m.VerifyCertificate })));
@@ -69,6 +71,7 @@ const routes = createBrowserRouter([
   { path: '/signup', element: createElement(Navigate, { to: '/student/sign-up', replace: true }) },
   { path: '/app', element: createElement(Navigate, { to: '/get-app', replace: true }) },
   { path: '/my-courses', element: createElement(Navigate, { to: '/student/library', replace: true }) },
+  ...Object.entries({ '/all-courses': '/programmes', '/admission-form': '/apply', '/about-us': '/', '/contact-us': '/', '/blogs': '/' }).map(([path, to]) => ({ path, element: createElement(Navigate, { to, replace: true }) })),
   ...MOVED.map((path) => ({ path, Component: LegacyRedirect })),
 
   // Timed tests run on their own full-screen page
@@ -104,6 +107,8 @@ const routes = createBrowserRouter([
         Component: Home,
       },
       { path: 'get-app', Component: GetTheApp },
+      { path: 'programmes', Component: Programmes },
+      { path: 'apply', Component: Apply },
       { path: 'policies', Component: Legal },
       ...POLICIES.map(({ path }) => ({ path: path.slice(1), Component: Legal })),
       { path: 'verify/:code', Component: VerifyCertificate },

@@ -28,41 +28,6 @@ function useQuestionTotal() {
   });
 }
 
-/** Real numbers from the platform. Hidden while they are all zero. */
-export function StatsStrip() {
-  const questions = useQuestionTotal();
-  const series = usePublishedSeries();
-  const courses = usePublishedCourses();
-  const bundles = usePublishedBundles();
-
-  const items = [
-    { icon: ListChecks, value: questions.data ?? 0, label: 'practice questions' },
-    { icon: ClipboardList, value: series.data?.length ?? 0, label: 'test series' },
-    { icon: BookOpen, value: courses.data?.length ?? 0, label: 'courses' },
-    { icon: Layers, value: bundles.data?.length ?? 0, label: 'bundles' },
-  ].filter((i) => i.value > 0);
-
-  if (items.length < 2) return null;
-
-  return (
-    <Reveal>
-      <ul className="grid grid-cols-2 gap-3 py-4 sm:grid-cols-4">
-        {items.map(({ icon: Icon, value, label }) => (
-          <li key={label} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-              <Icon className="h-5 w-5" />
-            </span>
-            <div>
-              <CountUp value={value} className="block text-2xl font-extrabold leading-none" />
-              <span className="text-sm text-muted-foreground">{label}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Reveal>
-  );
-}
-
 // ------------------------------------------------------------- rails
 
 function ProductRail({
@@ -165,43 +130,5 @@ export function ContinueBanner() {
         </Button>
       </div>
     </Reveal>
-  );
-}
-
-// ---------------------------------------------------------- how it works
-
-const steps = [
-  { icon: PlayCircle, title: 'Learn', text: 'Watch video lessons, read locked PDF notes, and submit assignments for your teacher to grade.' },
-  { icon: ShieldCheck, title: 'Test', text: 'Take timed MCQ tests in exam conditions. Marking, negative marks and the timer are checked on our server.' },
-  { icon: TrendingUp, title: 'Improve', text: 'See your rank, percentile and chapter-wise report, then revise the questions you got wrong.' },
-];
-
-export function HowItWorks() {
-  return (
-    <section className="py-8 sm:py-12" aria-labelledby="how-heading">
-      <Reveal>
-        <h2 id="how-heading" className="text-xl font-bold tracking-tight sm:text-2xl">
-          How CIM India works
-        </h2>
-      </Reveal>
-      <ol className="mt-5 grid gap-4 md:grid-cols-3">
-        {steps.map(({ icon: Icon, title, text }, i) => (
-          <li key={title}>
-            <Reveal delay={i * 120} className="h-full">
-              <div className="relative h-full rounded-xl border border-border bg-card p-6">
-                <span className="absolute right-5 top-4 text-5xl font-extrabold text-muted/70" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 text-lg font-bold">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
-              </div>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }

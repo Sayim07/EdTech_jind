@@ -41,6 +41,16 @@ export function SiteFooter() {
 
           <Column title="Learn">
             <li>
+              <Link to="/programmes" className={linkClass}>
+                All programmes
+              </Link>
+            </li>
+            <li>
+              <Link to="/apply" className={linkClass}>
+                Apply for admission
+              </Link>
+            </li>
+            <li>
               <Link to="/explore" className={linkClass}>
                 Explore everything
               </Link>

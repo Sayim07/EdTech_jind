@@ -2,6 +2,18 @@ import { ChevronDown } from 'lucide-react';
 
 const faqs = [
   {
+    q: 'How do I apply for a programme?',
+    a: 'Choose a programme and fill in the online application. Our admissions team then contacts you about fees and the documents needed.',
+  },
+  {
+    q: 'Can I study while working?',
+    a: 'Yes. Lessons, notes and assignments are online, so you can study at the times that suit you. Live classes are listed in your timetable.',
+  },
+  {
+    q: 'How can an employer check my certificate?',
+    a: 'Every certificate has a code. Anyone can enter it on this website to confirm who it was issued to and for what.',
+  },
+  {
     q: 'How does a practice test work?',
     a: 'Choose a subject and chapter, then pick a difficulty, the number of questions and the time. The timer starts when the test opens, and you can mark questions for review before you submit.',
   },

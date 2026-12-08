@@ -1,3 +1,4 @@
+import { SUBJECTS } from 'cim-atoms';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Question } from '@/types/types';
@@ -8,7 +9,6 @@ import { replaceLatexWithEquations } from '@/helpers/regexHelpers';
 import { Button, Label, CimLoader } from 'cim-atoms';
 import { panelPath } from '@/lib/panel';
 
-const SUBJECTS = ['physics', 'chemistry', 'biology', 'mathematics'];
 
 const selectClassName =
   'w-full p-2 px-3 border rounded-sm bg-card capitalize disabled:opacity-50 disabled:cursor-not-allowed';

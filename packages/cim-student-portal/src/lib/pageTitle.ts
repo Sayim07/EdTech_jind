@@ -1,6 +1,6 @@
 import { POLICIES } from './policyList';
 
-const HOME = 'Central Institute of Management · NEET & JEE Coaching in Kolkata';
+const HOME = 'Central Institute of Management · Management programmes since 1978';
 
 const PAGES: [RegExp, string][] = [
   [/^\/explore/, 'Explore'],

@@ -1,3 +1,4 @@
+import { SUBJECTS } from 'cim-atoms';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download, Upload } from 'lucide-react';
@@ -10,7 +11,6 @@ import { DifficultyPicker, LEVELS, type Level } from '@/components/questions/Dif
 
 const stamp = () => Date.now();
 
-const SUBJECTS = ['physics', 'chemistry', 'biology', 'mathematics'];
 const CHUNK = 20;
 
 const named = async (name: string, field: string, value: string) =>

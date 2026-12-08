@@ -102,6 +102,8 @@ export async function dbWrite(app, request) {
       // Roles change only through the staff page
       if (collection === 'users') after.role = before?.role ?? (after.role === 'user' || !after.role ? 'student' : after.role);
       // A teacher owns what they create, and cannot reassign it
+      // The server decides when an application arrived and that nobody has looked at it yet
+      if (collection === 'applications' && !before) Object.assign(after, { status: 'new', createdAt: Date.now() });
       if ((collection === 'courses' || collection === 'testSeries') && isTeacher(user) && !isAdmin(user)) {
         if (before) Object.assign(after, { ownerId: before.ownerId ?? null, facultyIds: before.facultyIds ?? [] });
         else Object.assign(after, { ownerId: user.id, facultyIds: [] });
@@ -113,6 +115,8 @@ export async function dbWrite(app, request) {
 
     if (!(await canWrite(ctx, kind, parts, before, after))) throw denied(user);
     if (collection === 'contacts' && kind === 'create') await rateLimit(env, `contact:${request.headers.get('CF-Connecting-IP') || 'local'}`, 5, 60 * 60 * 1000);
+
+    if (collection === 'applications' && kind === 'create') await rateLimit(env, `apply:${request.headers.get('CF-Connecting-IP') || 'local'}`, 5, 60 * 60 * 1000);
 
     statements.push(after ? putStatement(env, op.path, after) : deleteStatement(env, op.path));
     existing.set(op.path, after);
@@ -150,6 +154,19 @@ function notify(app, request, { collection, before, after, kind }) {
       name: 'CIM India team',
       subject: `Website message from ${after.name || 'a visitor'}`,
       message: `${after.message}\n\nEmail: ${after.email || '-'}  Phone: ${after.contact || '-'}`,
+    });
+  }
+  if (collection === 'applications' && kind === 'create') {
+    sendMail(app, {
+      to: env.ADMIN_EMAIL,
+      name: 'CIM India admissions',
+      subject: `Admission application: ${after.programme}`,
+      message: `${after.name}
+Email: ${after.email}  Phone: ${after.phone}
+Programme: ${after.programme}
+Qualification: ${after.qualification || '-'}  City: ${after.city || '-'}
+${after.message || ''}`,
+      link: siteLink(env, request, '/admin/applications'),
     });
   }
   if (collection === 'submissions' && after?.status === 'graded' && before?.status !== 'graded' && after.userEmail) {

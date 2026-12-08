@@ -56,7 +56,7 @@ export default function Batches() {
             if (name.trim()) create.mutate();
           }}
         >
-          <Input aria-label="New batch name" placeholder="New batch name, e.g. NEET 2028 Morning" className="h-11 max-w-md" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input aria-label="New batch name" placeholder="New batch name, e.g. Banking 2027 Weekend" className="h-11 max-w-md" value={name} onChange={(e) => setName(e.target.value)} />
           <Button type="submit" className="h-11" loading={create.isPending}>
             <Plus /> Add batch
           </Button>

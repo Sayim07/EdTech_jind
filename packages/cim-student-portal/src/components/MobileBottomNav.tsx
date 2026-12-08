@@ -1,7 +1,6 @@
 import { NavLink, useLocation } from 'react-router';
 import { BookOpen, GraduationCap, Home, Library, LogIn, User } from 'lucide-react';
 import { useAuthStore } from '@/store/auth';
-import { useGoToSection } from '@/hooks/useGoToSection';
 import { useT } from '@/lib/i18n';
 
 const itemBase =
@@ -12,7 +11,6 @@ const active = 'text-primary font-semibold';
 export function MobileBottomNav() {
   const { pathname } = useLocation();
   const { user } = useAuthStore();
-  const goTo = useGoToSection();
   const t = useT();
 
   // Hidden during an active exam so nothing navigates away by accident
@@ -33,15 +31,15 @@ export function MobileBottomNav() {
             <span>{t('Home')}</span>
           </NavLink>
 
-          <NavLink to="/explore" className={linkClass}>
+          <NavLink to="/programmes" className={linkClass}>
             <Library className="w-5 h-5" />
-            <span>{t('Explore')}</span>
+            <span>{t('Programmes')}</span>
           </NavLink>
 
-          <button type="button" onClick={() => goTo('subjects')} className={`${itemBase} ${idle}`}>
+          <NavLink to="/apply" className={linkClass}>
             <BookOpen className="w-5 h-5" />
-            <span>{t('Practice')}</span>
-          </button>
+            <span>{t('Apply')}</span>
+          </NavLink>
 
           {user ? (
             <>

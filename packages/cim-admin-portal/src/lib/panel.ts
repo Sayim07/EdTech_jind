@@ -1,3 +1,4 @@
+import { SUBJECTS } from 'cim-atoms';
 // The staff site has three areas, each with its own address: /admin, /faculty and /developer.
 // They share pages; what differs is who may enter and which sections are offered.
 
@@ -26,7 +27,6 @@ export const isStaff = (role: unknown): role is Panel => PANELS.includes(role as
 /** Admins may open every area; faculty and developers only their own. */
 export const canEnter = (role: unknown, panel: Panel) => role === 'admin' || role === panel;
 
-const SUBJECTS = ['physics', 'chemistry', 'biology', 'mathematics'];
 
 /** The faculty pages, and which switched-on area each one needs. Admins choose these per teacher. */
 const FACULTY_SECTIONS: Record<string, string | null> = {

@@ -1,9 +1,6 @@
-import PhysicsImage from '../../assets/physics.webp';
-import ChemistryImage from '../../assets/chemistry.webp';
-import BiologyImage from '../../assets/biology.webp';
-import MathsImage from '../../assets/maths.webp';
 import {
   Button,
+  SUBJECTS as SUBJECT_NAMES,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -23,39 +20,19 @@ import { Chapter } from '@/types/types';
 import { getChapterCounts } from '@/lib/questionEnvironment';
 import { enterFullscreen } from '@/lib/fullscreen';
 
-type Subject = {
-  name: string;
-  label: string;
-  image: string;
-  blurb: string;
+const BLURBS: Record<(typeof SUBJECT_NAMES)[number], string> = {
+  management: 'Principles, organisation, people and operations',
+  finance: 'Accounting, banking, insurance and economics',
+  marketing: 'Sales, advertising, public relations and media',
+  technology: 'Computers, information systems and e-commerce',
+  health: 'Hospital, public health and nutrition management',
+  law: 'Administration, human rights and criminology',
+  languages: 'English and French',
+  gastronomy: 'Food history and culinary traditions',
 };
 
-const SUBJECTS: Subject[] = [
-  {
-    name: 'physics',
-    label: 'Physics',
-    image: PhysicsImage,
-    blurb: 'Mechanics, Electromagnetism, Optics and Modern Physics',
-  },
-  {
-    name: 'chemistry',
-    label: 'Chemistry',
-    image: ChemistryImage,
-    blurb: 'Physical, Organic and Inorganic Chemistry',
-  },
-  {
-    name: 'mathematics',
-    label: 'Mathematics',
-    image: MathsImage,
-    blurb: 'Algebra, Calculus, Coordinate Geometry and Vectors',
-  },
-  {
-    name: 'biology',
-    label: 'Biology',
-    image: BiologyImage,
-    blurb: 'Botany, Zoology, Cell Biology and Genetics',
-  },
-];
+const SUBJECTS = SUBJECT_NAMES.map((name) => ({ name, label: name[0].toUpperCase() + name.slice(1), blurb: BLURBS[name] }));
+type Subject = (typeof SUBJECTS)[number];
 
 type DifficultyFilter = 'all' | 'easy' | 'medium' | 'hard';
 const DIFFICULTIES: { value: DifficultyFilter; label: string }[] = [
@@ -191,12 +168,6 @@ export function PracticeBrowser() {
                     : 'bg-card md:bg-transparent border border-border md:border-x-0 md:border-t-0 text-foreground hover:bg-muted',
                 )}
               >
-                <img
-                  src={s.image}
-                  alt=""
-                  loading="lazy"
-                  className="hidden md:block w-9 h-9 rounded-md object-cover"
-                />
                 <span className="text-sm font-medium whitespace-nowrap">{s.label}</span>
               </button>
             );
@@ -205,14 +176,9 @@ export function PracticeBrowser() {
 
         {/* Chapter panel */}
         <div className="p-4 sm:p-6 min-w-0" role="tabpanel" aria-label={`${subject.label} chapters`}>
-          {/* Banner */}
-          <div className="relative h-24 sm:h-28 rounded-lg overflow-hidden mb-5">
-            <img src={subject.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-primary/75" />
-            <div className="relative h-full flex flex-col justify-center px-5 text-primary-foreground">
-              <h3 className="text-xl sm:text-2xl font-bold">{subject.label}</h3>
-              <p className="text-xs sm:text-sm opacity-90 mt-0.5">{subject.blurb}</p>
-            </div>
+          <div className="mb-5">
+            <h3 className="text-xl sm:text-2xl font-bold">{subject.label}</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">{subject.blurb}</p>
           </div>
 
           {/* Search + difficulty filter */}

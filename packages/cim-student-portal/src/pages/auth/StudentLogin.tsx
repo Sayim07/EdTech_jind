@@ -65,7 +65,7 @@ export default function StudentLogin() {
     <div>
       <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Log in</h1>
       <p className="text-sm text-muted-foreground mt-1">
-        Welcome back. Log in to see your results and keep practising.
+        Welcome back. Log in to continue your programme.
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>

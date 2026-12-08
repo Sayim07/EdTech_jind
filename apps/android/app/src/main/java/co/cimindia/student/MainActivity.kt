@@ -29,6 +29,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -113,12 +114,16 @@ private fun Root(session: Session, link: MutableStateFlow<String?>) {
     }
 }
 
+/** A size that ignores the phone's large-text setting, for places with no room to grow. */
+@Composable
+private fun fixedSp(size: Int) = (size / androidx.compose.ui.platform.LocalDensity.current.fontScale).sp
+
 private data class Tab(val route: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private val tabs = listOf(
     Tab("home", "Home", Icons.Outlined.Home),
     Tab("courses", "Courses", Icons.Outlined.School),
-    Tab("learning", "My learning", Icons.AutoMirrored.Outlined.MenuBook),
+    Tab("learning", "My courses", Icons.AutoMirrored.Outlined.MenuBook),
     Tab("chat", "Chat", Icons.AutoMirrored.Outlined.Chat),
     Tab("account", "Profile", Icons.Outlined.Person),
 )
@@ -160,7 +165,8 @@ private fun SignedIn(user: User, link: MutableStateFlow<String?>) {
                                     }
                                 },
                                 icon = { Icon(tab.icon, null) },
-                                label = { Text(tab.label, maxLines = 1) },
+                                // One line, and never wrapped: a wrapped label shows only its first word
+                                label = { Text(tab.label, softWrap = false, fontSize = fixedSp(11)) },
                             )
                         }
                     }

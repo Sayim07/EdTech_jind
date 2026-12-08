@@ -2,6 +2,9 @@
 #   npx wrangler secret put NAME --env production
 # Never commit real values.
 
+# "Sign in with Google": the Web client ID from console.cloud.google.com (not a secret)
+GOOGLE_CLIENT_ID=
+
 # Resend (https://resend.com). MAIL_FROM is an address on a verified domain.
 RESEND_API_KEY=
 MAIL_FROM=

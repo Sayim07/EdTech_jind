@@ -38,6 +38,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.OutlinedButton
+import co.cimindia.student.platform.googleToken
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -115,6 +118,20 @@ fun AuthScreens() {
     }
 
     val context = LocalContext.current
+    var google by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { attempt { google = session.repo.googleClientId() } }
+
+    fun withGoogle(clientId: String) {
+        if (busy) return
+        busy = true
+        error = ""
+        info = ""
+        scope.launch {
+            attempt { googleToken(context, clientId)?.let { session.begin(session.repo.googleLogIn(it)) } }
+                .onFailure { error = it.say() }
+            busy = false
+        }
+    }
     Column(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(0f to Brand.Navy, 0.34f to Brand.Navy, 0.34f to Brand.Background, 1f to Brand.Background))
@@ -205,6 +222,12 @@ fun AuthScreens() {
                     busy,
                     onClick = ::submit,
                 )
+                google?.takeIf { mode != Mode.Forgot }?.let { clientId ->
+                    OutlinedButton({ withGoogle(clientId) }, Modifier.fillMaxWidth().height(50.dp), enabled = !busy, shape = field) {
+                        Text("Continue with Google")
+                    }
+                    if (mode == Mode.LogIn) Hint("By continuing with Google you agree to our terms and privacy policy.")
+                }
                 if (mode == Mode.SignUp) {
                     Hint("By creating an account you agree to our terms and privacy policy. If you are under 18, a parent or guardian must agree too.")
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {

@@ -1,4 +1,4 @@
-// Email + password accounts.
+// Accounts: email + password, or "Sign in with Google".
 //
 // Cloudflare's free plan allows very little processing time per request, so the slow part of
 // password hashing (PBKDF2) runs in the visitor's browser. The server receives that derived key,
@@ -9,6 +9,7 @@ import { getDoc, putStatement } from './store.js';
 import { mailReady, sendMail, siteLink } from './mail.js';
 import { ROLES, isTeacher } from './roles.js';
 import { siteSettings } from './access.js';
+import { googlePerson } from './google.js';
 
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const RESET_MS = 60 * 60 * 1000;
@@ -154,6 +155,39 @@ export async function logIn(app, request) {
   return startSession(env, user, request);
 }
 
+/**
+ * Log in, or sign up, with a Google token. Google has proved the address. So when an account with
+ * it never confirmed the address, whoever set its password may be someone else: the password and
+ * the open logins go, and the owner of the address takes the account.
+ */
+export async function googleLogIn(app, request) {
+  const { env } = app;
+  await rateLimit(env, `google:${request.headers.get('CF-Connecting-IP') || 'local'}`, 40, 60 * 60 * 1000);
+  const { email, name } = await googlePerson(env, (await body(request)).credential);
+
+  let user = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first();
+  if (!user) {
+    user = { id: randomHex(14), email, name, photo_url: null, role: 'student', ref_code: `REF${randomHex(3).toUpperCase()}`, verified: 1 };
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO users (id, email, name, role, ref_code, verified, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)').bind(
+        user.id, email, name, user.role, user.ref_code, Date.now(),
+      ),
+      putStatement(env, `users/${user.id}`, { name, email, role: user.role, targetExams: [], createdAt: Date.now() }),
+    ]);
+    welcome(app, request, user);
+  } else if (!user.verified) {
+    await env.DB.batch([
+      openStatement(env, user.id),
+      env.DB.prepare('UPDATE users SET verified = 1, password_hash = NULL, password_salt = NULL WHERE id = ?').bind(user.id),
+      env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+      env.DB.prepare('DELETE FROM reset_tokens WHERE user_id = ?').bind(user.id),
+    ]);
+    user = { ...user, verified: 1 };
+    welcome(app, request, user);
+  }
+  return startSession(env, user, request);
+}
+
 export async function logOut(app, request) {
   await app.env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(bearer(request))).run();
   return { ok: true };
@@ -286,11 +320,18 @@ export async function deleteAccount(app, request) {
   const { env, user } = app;
   if (!user) throw new HttpError(401, 'Please log in.');
   if (isTeacher(user)) throw new HttpError(403, 'Ask an admin to remove a staff account.');
-  const { key } = await body(request);
+  const { key, credential } = await body(request);
   await rateLimit(env, `delete:${user.id}`, 5, 60 * 60 * 1000);
-  const row = await env.DB.prepare('SELECT password_hash, password_salt FROM users WHERE id = ?').bind(user.id).first();
-  if (!row?.password_hash || !KEY.test(key || '') || !sameString(await stored(row.password_salt, key), row.password_hash)) {
-    throw new HttpError(401, 'That password is not correct.', 'auth/invalid-credential');
+  // Proof that it is really them: their password, or signing in to the same Google address again
+  if (credential) {
+    if ((await googlePerson(env, credential)).email !== user.email.toLowerCase()) {
+      throw new HttpError(401, 'That is a different Google account.', 'auth/invalid-credential');
+    }
+  } else {
+    const row = await env.DB.prepare('SELECT password_hash, password_salt FROM users WHERE id = ?').bind(user.id).first();
+    if (!row?.password_hash || !KEY.test(key || '') || !sameString(await stored(row.password_salt, key), row.password_hash)) {
+      throw new HttpError(401, 'That password is not correct.', 'auth/invalid-credential');
+    }
   }
   await env.DB.batch(removalStatements(env, user.id));
   return { ok: true };

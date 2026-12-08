@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -182,6 +183,8 @@ fun YouTubePlayer(
                 modifier = Modifier.fillMaxSize(),
                 factory = {
                     WebView(it).apply {
+                        // Without a size of its own a WebView gives the page a height of 0: sound, but a black picture
+                        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                         setBackgroundColor(android.graphics.Color.BLACK)
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true

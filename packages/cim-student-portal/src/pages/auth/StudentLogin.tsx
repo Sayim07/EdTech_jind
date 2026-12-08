@@ -5,8 +5,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button, Input, Label } from 'cim-atoms';
+import { PolicyConsent } from '@/components/PolicyConsent';
 import { useAuthStore } from '@/store/auth';
 import { authErrorMessage } from '@/lib/authErrors';
+import { GoogleButton } from '@/components/GoogleButton';
+import { signInWithGoogle } from 'cim-cloud';
 
 const schema = z.object({
   email: z.string().min(1, 'Enter your email').email('Enter a valid email'),
@@ -132,6 +135,16 @@ export default function StudentLogin() {
           Log in
         </Button>
       </form>
+
+      <GoogleButton
+        label="or"
+        onToken={(credential) => {
+          setError('');
+          signInWithGoogle(credential).catch((err) => setError(authErrorMessage(err)));
+        }}
+      >
+        <PolicyConsent action="continuing with Google" />
+      </GoogleButton>
 
       <p className="mt-6 text-sm text-center text-muted-foreground">
         New to CIM India?{' '}

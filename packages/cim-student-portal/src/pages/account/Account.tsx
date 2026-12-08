@@ -4,11 +4,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Copy, MonitorSmartphone } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Input, cn } from 'cim-atoms';
-import { auth, deleteAccount, endDevice, listDevices, sendVerification } from 'cim-cloud';
+import { auth, deleteAccount, deleteAccountWithGoogle, endDevice, listDevices, sendVerification } from 'cim-cloud';
 import { useAuthStore } from '@/store/auth';
 import { LANGUAGES, useLanguage, useT } from '@/lib/i18n';
 import { disablePush, enablePush, pushState } from '@/lib/push';
 import GetApp from '@/components/GetApp';
+import { GoogleButton } from '@/components/GoogleButton';
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="rounded-xl border border-border bg-card p-5">
@@ -45,7 +46,7 @@ export default function Account() {
     onError: fail,
   });
   const remove = useMutation({
-    mutationFn: () => deleteAccount(user.email, password),
+    mutationFn: (credential?: string) => (credential ? deleteAccountWithGoogle(credential) : deleteAccount(user.email, password)),
     onSuccess: () => {
       toast.success('Your account has been deleted.');
       navigate('/', { replace: true });
@@ -121,12 +122,18 @@ export default function Account() {
             className="mt-3 flex flex-wrap gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (window.confirm('Delete your account for good?')) remove.mutate();
+              if (window.confirm('Delete your account for good?')) remove.mutate(undefined);
             }}
           >
             <Input type="password" autoComplete="current-password" aria-label="Your password" placeholder="Your password" className="h-11 max-w-60" value={password} onChange={(e) => setPassword(e.target.value)} />
             <Button type="submit" variant="destructive" className="h-11" disabled={!password} loading={remove.isPending}>Delete account</Button>
           </form>
+          <GoogleButton
+            label="or, if you log in with Google, confirm with it to delete"
+            onToken={(credential) => {
+              if (window.confirm('Delete your account for good?')) remove.mutate(credential);
+            }}
+          />
         </Section>
       )}
     </div>

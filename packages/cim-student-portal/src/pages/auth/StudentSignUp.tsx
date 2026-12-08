@@ -8,6 +8,8 @@ import { Button, Input, Label } from 'cim-atoms';
 import { useAuthStore } from '@/store/auth';
 import { PolicyConsent } from '@/components/PolicyConsent';
 import { authErrorMessage } from '@/lib/authErrors';
+import { GoogleButton } from '@/components/GoogleButton';
+import { signInWithGoogle } from 'cim-cloud';
 
 const schema = z
   .object({
@@ -130,6 +132,14 @@ export default function StudentSignUp() {
         </Button>
         <PolicyConsent action="creating an account" />
       </form>
+
+      <GoogleButton
+        label="or"
+        onToken={(credential) => {
+          setError('');
+          signInWithGoogle(credential).catch((err) => setError(authErrorMessage(err)));
+        }}
+      />
 
       <p className="mt-6 text-sm text-center text-muted-foreground">
         Already have an account?{' '}

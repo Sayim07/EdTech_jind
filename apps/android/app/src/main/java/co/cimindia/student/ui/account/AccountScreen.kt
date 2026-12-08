@@ -26,6 +26,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import co.cimindia.student.core.Format
+import co.cimindia.student.platform.googleToken
+import androidx.compose.runtime.LaunchedEffect
+import co.cimindia.student.ui.common.attempt
 import co.cimindia.student.ui.common.BusyButton
 import co.cimindia.student.ui.common.Heading
 import co.cimindia.student.ui.common.Hero
@@ -53,6 +56,8 @@ fun AccountScreen() {
     var name by remember { mutableStateOf(user.name) }
     var deleting by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
+    var google by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { attempt { google = repo.googleClientId() } }
 
     Page("Profile", back = false) {
         Load(load = { repo.devices() to repo.orders(user) }) { (devices, orders), reload ->
@@ -132,6 +137,20 @@ fun AccountScreen() {
                         password, { password = it }, Modifier.padding(top = 12.dp), label = { Text("Your password") }, singleLine = true,
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     )
+                    google?.let { clientId ->
+                        TextButton(
+                            {
+                                action {
+                                    googleToken(context, clientId)?.let {
+                                        repo.deleteAccountWithGoogle(it)
+                                        context.toast("Your account has been deleted.")
+                                        session.forget()
+                                    }
+                                }
+                            },
+                            enabled = !action.busy,
+                        ) { Text("I log in with Google: confirm with it and delete", color = MaterialTheme.colorScheme.error) }
+                    }
                 }
             },
             confirmButton = {

@@ -112,6 +112,9 @@ export async function createAccount(name: string, email: string, password: strin
   return begin('/auth/sign-up', { name, email, role, key: await newPassword(email, password) });
 }
 
+/** Log in or sign up with the token from Google's button. */
+export const signInWithGoogle = (credential: string) => begin('/auth/google', { credential });
+
 export interface Device {
   id: string;
   device: string;
@@ -126,6 +129,12 @@ export const endDevice = (id: string) => post('/auth/sessions/end', { id });
 
 export async function deleteAccount(email: string, password: string) {
   await post('/auth/delete', { key: await passwordKey(email, password) });
+  saveToken(null);
+  publish(null);
+}
+
+export async function deleteAccountWithGoogle(credential: string) {
+  await post('/auth/delete', { credential });
   saveToken(null);
   publish(null);
 }

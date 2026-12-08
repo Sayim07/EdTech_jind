@@ -9,6 +9,7 @@ import { deliver, siteLink } from './mail.js';
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export const FIELDS = {
+  GOOGLE_CLIENT_ID: { check: (v) => /^[\w-]+\.apps\.googleusercontent\.com$/.test(v), wants: 'a Client ID ending in .apps.googleusercontent.com' },
   RESEND_API_KEY: { secret: true },
   MAIL_FROM: { check: (v) => EMAIL.test(v), wants: 'an email address on your Resend domain' },
   ADMIN_EMAIL: { check: (v) => EMAIL.test(v), wants: 'an email address' },

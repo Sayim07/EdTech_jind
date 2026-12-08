@@ -15,6 +15,11 @@ interface Saved {
 
 const GROUPS = [
   {
+    title: 'Sign in with Google',
+    text: 'At console.cloud.google.com, under Credentials, make an OAuth client ID of type "Web application" and add your site address under "Authorised JavaScript origins". Paste its Client ID here. No secret is needed.',
+    fields: [['GOOGLE_CLIENT_ID', 'Google Web client ID']],
+  },
+  {
     title: 'Email (Resend)',
     text: 'In Resend, first verify your domain, then make an API key. Do not save these until the domain shows Verified: new students must confirm their email once email is on.',
     fields: [

@@ -24,7 +24,7 @@ android {
         minSdk = 24
         targetSdk = 36
         // Play needs a higher number for every upload: -PcimVersionCode=2
-        versionCode = (findProperty("cimVersionCode") as String?)?.toInt() ?: 7
+        versionCode = (findProperty("cimVersionCode") as String?)?.toInt() ?: 8
         versionName = "2.0.0"
         buildConfigField("String", "API_URL", "\"${apiUrl.trimEnd('/')}\"")
     }
@@ -81,6 +81,10 @@ dependencies {
     implementation("androidx.camera:camera-view:1.5.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Sign in with Google
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 

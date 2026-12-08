@@ -121,7 +121,8 @@ export const POLICY_TEXT: Record<PolicyPath, PolicyText> = {
         heading: 'Services that process data for us',
         list: [
           'Cloudflare: hosts the website, app service, database and files, and runs the search that finds questions by meaning. Its servers may be outside India.',
-          'EmailJS, with our email provider: sends account and service emails.',
+          'Resend: sends account and service emails.',
+          'Google, if you choose to sign in with Google: tells us your name and email address. We never see your Google password.',
           'Payment gateway (such as Razorpay), when you pay online: handles your card, UPI or bank details. We never see or store them.',
           'YouTube (Google): plays lesson videos, and Google Fonts supplies the website’s lettering. Google receives technical data such as your network address.',
           'Your browser or phone maker’s notification service, if you turn on browser notifications.',

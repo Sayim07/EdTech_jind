@@ -51,6 +51,15 @@ class Repo(val api: Api) {
         return login(api.post("/auth/sign-up", jsonOf("name" to name.trim(), "email" to email.trim(), "role" to "student", "key" to key(email, password))))
     }
 
+    /** The Google client ID saved on the website; null while Google sign-in is off. */
+    suspend fun googleClientId(): String? = api.get("/health").str("googleClientId").ifBlank { null }
+
+    suspend fun googleLogIn(credential: String): Login = login(api.post("/auth/google", jsonOf("credential" to credential)))
+
+    suspend fun deleteAccountWithGoogle(credential: String) {
+        api.post("/auth/delete", jsonOf("credential" to credential))
+    }
+
     suspend fun forgotPassword(email: String) {
         api.post("/auth/forgot", jsonOf("email" to email.trim()))
     }

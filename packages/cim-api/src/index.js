@@ -1,6 +1,6 @@
 // CIM India on Cloudflare Workers: the API under /api, and the website everywhere else.
 import { HttpError, body } from './http.js';
-import { currentUser, deleteAccount, endSession, forgotPassword, listSessions, logIn, logOut, me, resetPassword, sendVerification, signUp, updateAccount, verifyEmail } from './auth.js';
+import { currentUser, deleteAccount, endSession, forgotPassword, googleLogIn, listSessions, logIn, logOut, me, resetPassword, sendVerification, signUp, updateAccount, verifyEmail } from './auth.js';
 import { pushKey, pushSubscribe, pushUnsubscribe } from './push.js';
 import { dbGet, dbQuery, dbWrite } from './data.js';
 import { fileLink, fileStore, handleFile } from './files.js';
@@ -34,7 +34,7 @@ const seesQuestions = (user) => can(user, 'questions') || can(user, 'courses');
 const routes = {
   'GET /health': async ({ env }) => {
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM docs WHERE collection = 'questions'").first();
-    return { ok: true, questions: n.n, search: hasVectors(env) ? 'meaning' : 'words', mail: mailReady(env), payments: Boolean(env.RAZORPAY_KEY_ID), appUrl: env.APP_DOWNLOAD_URL || null };
+    return { ok: true, questions: n.n, search: hasVectors(env) ? 'meaning' : 'words', mail: mailReady(env), payments: Boolean(env.RAZORPAY_KEY_ID), appUrl: env.APP_DOWNLOAD_URL || null, googleClientId: env.GOOGLE_CLIENT_ID || null };
   },
 
   // The Android app offered on the website. The key has no "/", so the file routes cannot touch it
@@ -53,6 +53,7 @@ const routes = {
 
   'POST /auth/sign-up': signUp,
   'POST /auth/login': logIn,
+  'POST /auth/google': googleLogIn,
   'POST /auth/logout': logOut,
   'GET /auth/me': me,
   'POST /auth/account': updateAccount,

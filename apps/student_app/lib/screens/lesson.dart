@@ -172,7 +172,8 @@ class _VideoViewState extends State<VideoView> {
     videoId: widget.videoId,
     startSeconds: widget.startAt.toDouble(),
     autoPlay: false,
-    params: const YoutubePlayerParams(showFullscreenButton: true, strictRelatedVideos: true),
+    // YouTube's own buttons (title, share, "Watch on YouTube") hand out the video address, so none are shown
+    params: const YoutubePlayerParams(showControls: false, pointerEvents: PointerEvents.none, enableKeyboard: false, strictRelatedVideos: true),
   );
   StreamSubscription<YoutubePlayerValue>? _state;
   Timer? _timer;
@@ -201,7 +202,80 @@ class _VideoViewState extends State<VideoView> {
   }
 
   @override
-  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(12), child: YoutubePlayer(controller: _controller, aspectRatio: 16 / 9));
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: YoutubePlayer(
+          controller: _controller,
+          aspectRatio: 16 / 9,
+          enableFullScreenOnVerticalDrag: false,
+          controlsBuilder: (context, fullscreen) => _VideoControls(_controller, fullscreen: fullscreen, watermark: api.me!.email),
+        ),
+      );
+}
+
+/// Our own controls on a layer that takes every touch, so nothing of YouTube's can be pressed.
+class _VideoControls extends StatelessWidget {
+  const _VideoControls(this.video, {required this.fullscreen, required this.watermark});
+  final YoutubePlayerController video;
+  final bool fullscreen;
+  final String watermark;
+
+  Future<void> _jump(int seconds) async => video.seekTo(seconds: (await video.currentTime) + seconds, allowSeekAhead: true);
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<YoutubePlayerValue>(
+        stream: video.stream,
+        initialData: video.value,
+        builder: (context, snap) {
+          final playing = snap.data!.playerState == PlayerState.playing || snap.data!.playerState == PlayerState.buffering;
+          void toggle() => playing ? video.pauseVideo() : video.playVideo();
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: toggle,
+            onLongPress: () {},
+            child: Container(
+              // The picture is covered while stopped, because YouTube then shows its title and links
+              color: playing ? Colors.transparent : Colors.black,
+              child: Stack(children: [
+                if (!playing) const Center(child: Icon(Icons.play_circle_fill, size: 64, color: Colors.white)),
+                Positioned(top: 8, right: 10, child: Text(watermark, style: const TextStyle(color: Colors.white54, fontSize: 11))),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Row(children: [
+                    IconButton(tooltip: playing ? 'Pause' : 'Play', color: Colors.white, icon: Icon(playing ? Icons.pause : Icons.play_arrow), onPressed: toggle),
+                    IconButton(tooltip: 'Back 10 seconds', color: Colors.white, icon: const Icon(Icons.replay_10), onPressed: () => _jump(-10)),
+                    IconButton(tooltip: 'Forward 10 seconds', color: Colors.white, icon: const Icon(Icons.forward_10), onPressed: () => _jump(10)),
+                    Expanded(
+                      child: StreamBuilder<YoutubeVideoState>(
+                        stream: video.videoStateStream,
+                        builder: (context, state) {
+                          final length = video.metadata.duration.inSeconds.toDouble();
+                          final at = (state.data?.position.inSeconds ?? 0).toDouble();
+                          return Slider(
+                            value: length > 0 ? at.clamp(0, length) : 0,
+                            max: length > 0 ? length : 1,
+                            activeColor: gold,
+                            inactiveColor: Colors.white24,
+                            onChanged: length > 0 ? (v) => video.seekTo(seconds: v, allowSeekAhead: true) : null,
+                          );
+                        },
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: fullscreen ? 'Leave full screen' : 'Full screen',
+                      color: Colors.white,
+                      icon: Icon(fullscreen ? Icons.fullscreen_exit : Icons.fullscreen),
+                      onPressed: () => video.toggleFullScreen(),
+                    ),
+                  ]),
+                ),
+              ]),
+            ),
+          );
+        },
+      );
 }
 
 // ------------------------------------------------------------------ audio

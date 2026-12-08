@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { Button, CimLoader, Input, Label } from 'cim-atoms';
 import { PolicyConsent } from '@/components/PolicyConsent';
 import { useAuthStore } from '@/store/auth';
@@ -74,10 +74,10 @@ export default function StudentLogin() {
 
   return (
     <div>
-      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Log in</h1>
-      <p className="text-sm text-muted-foreground mt-1">
-        Students, faculty and staff all log in here.
-      </p>
+      <div className="text-center">
+        <h1 className="text-2xl font-semibold leading-tight sm:text-4xl">Welcome back</h1>
+        <p className="text-sm text-muted-foreground mt-1 sm:text-base">Students, faculty and staff all log in here.</p>
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
         <div className="space-y-1.5">
@@ -95,16 +95,7 @@ export default function StudentLogin() {
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
-            <button
-              type="button"
-              onClick={onForgot}
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              Forgot password?
-            </button>
-          </div>
+          <Label htmlFor="password">Password</Label>
           <div className="relative">
             <Input
               id="password"
@@ -126,6 +117,11 @@ export default function StudentLogin() {
           {errors.password && (
             <p className="text-sm text-destructive">{errors.password.message}</p>
           )}
+          <div className="text-right">
+            <button type="button" onClick={onForgot} className="text-sm font-semibold text-primary hover:underline">
+              Forgot password?
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -140,7 +136,7 @@ export default function StudentLogin() {
         )}
 
         <Button type="submit" loading={isSubmitting} className="w-full h-12 font-semibold text-base">
-          Log in
+          Log in <ArrowRight aria-hidden="true" className="ml-1 h-4 w-4" />
         </Button>
       </form>
 
@@ -155,7 +151,7 @@ export default function StudentLogin() {
       </GoogleButton>
 
       <p className="mt-6 text-sm text-center text-muted-foreground">
-        New to CIM India?{' '}
+        New student?{' '}
         <Link
           to="/student/sign-up"
           state={location.state}

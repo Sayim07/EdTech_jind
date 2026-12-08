@@ -57,10 +57,10 @@ export default function StudentSignUp() {
 
   return (
     <div>
-      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Create your account</h1>
-      <p className="text-sm text-muted-foreground mt-1">
-        It takes a minute. You can add your school and target exam afterwards.
-      </p>
+      <div className="text-center">
+        <h1 className="text-2xl font-semibold leading-tight sm:text-4xl">Start learning today</h1>
+        <p className="text-sm text-muted-foreground mt-1 sm:text-base">Create an account to explore our courses.</p>
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
         <div className="space-y-1.5">

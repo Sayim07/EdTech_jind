@@ -51,3 +51,6 @@ public/uploads/*
 .open-next/
 .wrangler/
 .dev.vars
+.agents
+.claude
+.gemini

@@ -35,6 +35,14 @@ test('Google sign-in makes a student once, and refuses tokens that are not meant
   assert.equal((await google(startApp(), await token())).status, 400);
 });
 
+test('Google never removes the password of an unconfirmed staff account', async (t) => {
+  certs(t);
+  const app = startApp({ GOOGLE_CLIENT_ID: CLIENT });
+  await app.account('asha@a.test', 'admin');
+  assert.equal((await google(app, await token())).status, 403);
+  assert.equal((await app.call('POST', '/auth/login', { json: { email: 'asha@a.test', key: key('password-1') } })).status, 200);
+});
+
 test('Google takes an unconfirmed account away from whoever set its password, and can delete it', async (t) => {
   certs(t);
   const app = startApp({ GOOGLE_CLIENT_ID: CLIENT });

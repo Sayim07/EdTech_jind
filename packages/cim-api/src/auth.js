@@ -175,6 +175,9 @@ export async function googleLogIn(app, request) {
       putStatement(env, `users/${user.id}`, { name, email, role: user.role, targetExams: [], createdAt: Date.now() }),
     ]);
     welcome(app, request, user);
+  } else if (!user.verified && user.password_hash && isTeacher(user)) {
+    // Never remove a staff password this way: the staff pages are entered with it
+    throw new HttpError(403, 'This is a staff account. Log in with your password.', 'auth/operation-not-allowed');
   } else if (!user.verified) {
     await env.DB.batch([
       openStatement(env, user.id),

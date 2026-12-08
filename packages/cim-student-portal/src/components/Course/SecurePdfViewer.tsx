@@ -110,8 +110,9 @@ export default function SecurePdfViewer({ path, watermark }: Props) {
     (async () => {
       try {
         const [pdfjs, worker, bytes] = await Promise.all([
-          import('pdfjs-dist'),
-          import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+          // legacy build: the modern one needs browsers newer than many phones have
+          import('pdfjs-dist/legacy/build/pdf.mjs'),
+          import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
           pdfBytes(path),
         ]);
         pdfjs.GlobalWorkerOptions.workerSrc = worker.default;

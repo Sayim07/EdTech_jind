@@ -28,6 +28,7 @@ const Library = lazy(() => import('./pages/shop/Library'));
 const TestPage = lazy(() => import('./pages/test/TestPage'));
 const TestReportPage = lazy(() => import('./pages/test/TestReportPage'));
 const Learn = lazy(() => import('./pages/learn/Learn'));
+const EmbedSlides = lazy(() => import('./pages/learn/EmbedSlides'));
 
 const school = () => import('./pages/school/pages');
 const Chat = lazy(() => school().then((m) => ({ default: m.Chat })));
@@ -78,7 +79,10 @@ const routes = createBrowserRouter([
   {
     Component: RequireAuth,
     errorElement: createElement(RouteErrorBoundary),
-    children: [{ path: '/student/test/:seriesId/:testId', Component: TestPage }],
+    children: [
+      { path: '/student/test/:seriesId/:testId', Component: TestPage },
+      { path: '/embed/slides/:courseId/:lessonId', Component: EmbedSlides },
+    ],
   },
 
   // Course player: wide layout, login required

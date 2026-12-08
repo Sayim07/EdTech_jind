@@ -42,10 +42,6 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes('node_modules')) return;
 
-          if (id.includes('node_modules/pdfjs-dist')) {
-            return 'pdf-vendor';
-          }
-
           if (id.includes('node_modules/katex')) {
             return 'katex-vendor';
           }

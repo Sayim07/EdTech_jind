@@ -56,6 +56,7 @@ async function areasOf(env, user) {
 /** "Chrome on Android" and the like, for the list of signed-in devices. */
 function deviceName(request) {
   const ua = request?.headers.get('User-Agent') || '';
+  if (ua.startsWith('CIMIndiaApp')) return `CIM India app on ${ua.includes('iPhone') ? 'iPhone' : 'Android'}`;
   const browser = ['Edg', 'OPR', 'Firefox', 'Chrome', 'Safari'].find((b) => ua.includes(b)) || 'Browser';
   const system = ['Android', 'iPhone', 'iPad', 'Windows', 'Mac OS', 'Linux'].find((s) => ua.includes(s)) || 'a device';
   return `${browser.replace('Edg', 'Edge').replace('OPR', 'Opera')} on ${system}`;

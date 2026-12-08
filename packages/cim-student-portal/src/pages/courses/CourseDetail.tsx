@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { BookOpen, ClipboardList, FileText, Languages, PlayCircle, User } from 'lucide-react';
+import { BookOpen, ClipboardList, FileText, Languages, PlayCircle, User, Headphones, Image as ImageIcon, Presentation } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge, Button, CimLoader, Skeleton, telLink } from 'cim-atoms';
 import { useHomeContent } from '@/hooks/useHomeContent';
@@ -158,16 +158,23 @@ export default function CourseDetail() {
 
           {action}
 
-          <ul className="mt-5 space-y-2.5 border-t border-border pt-4 text-sm">
-            <li className="flex items-center gap-2.5">
-              <PlayCircle className="h-4 w-4 text-primary" /> {plural(counts?.video ?? 0, 'video lecture')}
-            </li>
-            <li className="flex items-center gap-2.5">
-              <FileText className="h-4 w-4 text-primary" /> {plural(counts?.pdf ?? 0, 'PDF note')}
-            </li>
-            <li className="flex items-center gap-2.5">
-              <ClipboardList className="h-4 w-4 text-primary" /> {plural(counts?.assignment ?? 0, 'assignment')}
-            </li>
+          <ul className="mt-5 space-y-2.5 border-t border-border pt-4 text-sm empty:hidden">
+            {(
+              [
+                ['video', PlayCircle, 'video lecture'],
+                ['audio', Headphones, 'audio lecture'],
+                ['slides', Presentation, 'slide deck'],
+                ['image', ImageIcon, 'infographic'],
+                ['pdf', FileText, 'PDF note'],
+                ['assignment', ClipboardList, 'assignment'],
+              ] as const
+            )
+              .filter(([type]) => counts?.[type])
+              .map(([type, Icon, label]) => (
+                <li key={type} className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4 text-primary" /> {plural(counts![type] ?? 0, label)}
+                </li>
+              ))}
           </ul>
         </aside>
       </div>

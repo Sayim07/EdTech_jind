@@ -20,7 +20,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # the eslint plugins have not caught up with eslint 10 yet
+      - run: npm ci --legacy-peer-deps
       - run: npm test
       - run: node --test test/*.test.js
         working-directory: packages/cim-api

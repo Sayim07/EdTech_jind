@@ -6,7 +6,16 @@ const STAFF = /^\/(admin|faculty|developer)(\/|$)/;
 
 export const shellFor = (pathname) => (STAFF.test(pathname) ? '/_staff/' : '/');
 
+// Everyone logs in at /login now; saved links to the earlier login pages still work
+const OLD_LOGIN = /^\/(student|admin|faculty|developer)\/(login|signin|sign-in)\/?$/;
+
 export async function serveSite(env, request, url) {
+  const old = url.pathname.match(OLD_LOGIN);
+  if (old) {
+    const to = new URL(`/login${url.search}`, url);
+    if (old[1] !== 'student') to.searchParams.set('next', `/${old[1]}`);
+    return Response.redirect(to.toString(), 302);
+  }
   if (!env.ASSETS) return new Response('The website has not been built.', { status: 404 });
 
   const staff = STAFF.test(url.pathname);

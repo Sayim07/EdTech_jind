@@ -174,7 +174,7 @@ export function LatexKeyboard({
         ))}
       </div>
 
-      <p className="border-t px-2 py-1.5 text-[10px] text-muted-foreground">
+      <p className="border-t px-2 py-1.5 text-xs text-muted-foreground">
         Highlight text, then press {'\\( \\)'} or {'\\[ \\]'} to wrap it. With
         no highlight, empty delimiters are inserted at the caret.
       </p>
@@ -210,7 +210,7 @@ function SymbolKey({
       className="flex min-h-10 items-center justify-center rounded-sm border bg-card px-1 py-1 text-xs hover:bg-muted"
     >
       {symbol.category === 'delimiters' ? (
-        <span className="font-mono text-[10px] text-foreground">
+        <span className="font-mono text-xs text-foreground">
           {symbol.wrap === 'inline' ? '\\( \\)' : '\\[ \\]'}
         </span>
       ) : (

@@ -1,0 +1,17 @@
+{
+  "name": "cim-india-app",
+  "version": "3.0.0",
+  "private": true,
+  "description": "The Android app: the live website in a Capacitor shell",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}

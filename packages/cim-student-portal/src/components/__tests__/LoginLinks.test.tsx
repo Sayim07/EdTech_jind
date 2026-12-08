@@ -20,7 +20,7 @@ describe('login entry points for guests', () => {
     ['header', Header],
     ['mobile navigation', MobileBottomNav],
     ['student dashboard', StudentDashboardWidget],
-  ])('the %s links to /student/login', (_name, Component) => {
+  ])('the %s links to /login', (_name, Component) => {
     render(
       <MemoryRouter>
         <Component />
@@ -28,7 +28,7 @@ describe('login entry points for guests', () => {
     );
 
     const login = screen.getByRole('link', { name: 'Login' });
-    expect(login).toHaveAttribute('href', '/student/login');
+    expect(login).toHaveAttribute('href', '/login');
   });
 
   it('the header offers sign up at /student/sign-up', () => {

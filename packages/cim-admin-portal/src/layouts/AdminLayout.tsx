@@ -183,8 +183,11 @@ function AdminLayout() {
 
   if (loading) return <CimLoader fullPage />;
   const panel = panelOf(pathname);
-  if (!user || !canEnter(user.role, panel))
-    return <Navigate to={`/${panel}/login`} replace state={{ from: pathname }} />;
+  if (!user || !canEnter(user.role, panel)) {
+    // One login page for everyone; it sends them back here, or to their own panel
+    window.location.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    return <CimLoader fullPage />;
+  }
   const areas = user.role === 'faculty' ? user.areas : null;
   const home = homeOf(panel, areas);
   // A teacher with this page switched off is sent to one they do have

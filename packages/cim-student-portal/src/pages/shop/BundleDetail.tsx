@@ -52,7 +52,7 @@ export default function BundleDetail() {
   const free = b.price === 0;
 
   const buy = async () => {
-    if (!user) return navigate('/student/login', { state: { from: location.pathname } });
+    if (!user) return navigate('/login', { state: { from: location.pathname } });
     if (!free) return navigate(`/student/checkout/bundle/${b.id}`);
     setJoining(true);
     try {

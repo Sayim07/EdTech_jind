@@ -352,10 +352,10 @@ export default function TestRunner({ session, stream, onFinished }: Props) {
       {proctored && stream && !isDone && (
         <div className="fixed bottom-24 right-3 z-30 w-28 overflow-hidden rounded-lg border-2 border-destructive bg-black shadow-lg sm:w-40 lg:bottom-4 lg:right-4">
           <video ref={videoRef} muted playsInline className="aspect-[4/3] w-full -scale-x-100 object-cover" aria-label="Your camera" />
-          <p className="flex items-center justify-center gap-1.5 bg-destructive px-1 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+          <p className="flex items-center justify-center gap-1.5 bg-destructive px-1 py-1 text-xs font-bold uppercase tracking-wide text-white">
             <span className="h-2 w-2 animate-pulse rounded-full bg-white" aria-hidden="true" /> Proctoring on
           </p>
-          <p className="hidden bg-black px-2 py-1 text-center text-[10px] leading-tight text-white/80 sm:block">
+          <p className="hidden bg-black px-2 py-1 text-center text-xs leading-tight text-white/80 sm:block">
             Stay in view. Proctoring continues until you submit.
           </p>
         </div>

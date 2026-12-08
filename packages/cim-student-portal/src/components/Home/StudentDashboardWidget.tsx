@@ -47,7 +47,7 @@ export function StudentDashboardWidget() {
             </p>
           </div>
           <Button asChild className="h-11 px-6 font-semibold">
-            <Link to="/student/login">Login</Link>
+            <Link to="/login">Login</Link>
           </Button>
         </section>
       </>

@@ -115,7 +115,7 @@ export default function GlobalSearch({ pages }: { pages: { label: string; href: 
       <input
         type="search"
         aria-label="Search everything"
-        placeholder="Search everything"
+        placeholder="Search"
         autoComplete="off"
         value={text}
         onFocus={() => setOpen(true)}

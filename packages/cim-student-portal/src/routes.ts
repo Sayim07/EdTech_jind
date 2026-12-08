@@ -61,13 +61,15 @@ const routes = createBrowserRouter([
     Component: AuthLayout,
     errorElement: createElement(RouteErrorBoundary),
     children: [
-      { path: '/student/login', Component: StudentLogin },
+      { path: '/login', Component: StudentLogin },
       { path: '/student/sign-up', Component: StudentSignUp },
       { path: '/student/reset-password', Component: ResetPassword },
     ],
   },
   // Short aliases
-  { path: '/login', element: createElement(Navigate, { to: '/student/login', replace: true }) },
+  // Older login addresses
+  ...['/student/login', '/signin', '/sign-in', '/forgot-password', '/reset-password'].map((path) => ({ path, loader: ({ request }: { request: Request }) => redirect(`/login${new URL(request.url).search}`) })),
+  { path: '/dashboard', element: createElement(Navigate, { to: '/student/library', replace: true }) },
   { path: '/sign-up', element: createElement(Navigate, { to: '/student/sign-up', replace: true }) },
   { path: '/signup', element: createElement(Navigate, { to: '/student/sign-up', replace: true }) },
   { path: '/app', element: createElement(Navigate, { to: '/get-app', replace: true }) },

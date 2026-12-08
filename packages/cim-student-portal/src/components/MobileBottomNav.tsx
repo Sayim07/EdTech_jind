@@ -4,7 +4,7 @@ import { useAuthStore } from '@/store/auth';
 import { useT } from '@/lib/i18n';
 
 const itemBase =
-  'flex-1 flex flex-col items-center justify-center gap-0.5 min-h-14 text-[11px] font-medium transition-colors';
+  'flex-1 flex flex-col items-center justify-center gap-0.5 min-h-14 text-xs font-medium transition-colors';
 const idle = 'text-muted-foreground';
 const active = 'text-primary font-semibold';
 
@@ -53,7 +53,7 @@ export function MobileBottomNav() {
               </NavLink>
             </>
           ) : (
-            <NavLink to="/student/login" className={`${itemBase} text-primary font-semibold`}>
+            <NavLink to="/login" className={`${itemBase} text-primary font-semibold`}>
               <LogIn className="w-5 h-5" />
               <span>{t('Login')}</span>
             </NavLink>

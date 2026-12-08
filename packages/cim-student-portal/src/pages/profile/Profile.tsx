@@ -101,7 +101,7 @@ export default function Profile() {
           Sign in to view and edit your profile.
         </p>
         <Button asChild>
-          <Link to="/student/login">Login</Link>
+          <Link to="/login">Login</Link>
         </Button>
       </div>
     );

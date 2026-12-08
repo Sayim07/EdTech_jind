@@ -277,7 +277,7 @@ export default function LessonDialog({
             >
               <Icon className="h-5 w-5 text-primary" />
               <span className="text-sm font-semibold">{LESSON_TYPE_LABEL[type]}</span>
-              <span className="text-[11px] leading-tight text-muted-foreground">{hint}</span>
+              <span className="text-xs leading-tight text-muted-foreground">{hint}</span>
             </button>
           ))}
         </div>

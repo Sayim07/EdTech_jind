@@ -1,0 +1,13 @@
+{
+  "appId": "co.cimindia.student",
+  "appName": "CIM India",
+  "webDir": "www",
+  "appendUserAgent": "CIMIndiaApp",
+  "backgroundColor": "#0b1433",
+  "server": {
+    "url": "https://cimindia-platform.singhveeta.workers.dev",
+    "errorPath": "offline.html",
+    "allowNavigation": ["*.razorpay.com"]
+  },
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false }
+}

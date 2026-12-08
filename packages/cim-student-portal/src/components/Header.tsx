@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { inApp } from '@/lib/nativeApp';
 import Logo from '../assets/logo.png';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { CalendarClock, ChevronDown, FileText, GraduationCap, History, LogIn, LogOut, MessagesSquare, Settings, Smartphone, TrendingUp, User } from 'lucide-react';
@@ -28,7 +29,7 @@ export function Header({ hideActionButton }: { hideActionButton?: boolean }) {
   const goTo = useGoToSection();
   const t = useT();
   const { user, signOut, loading } = useAuthStore();
-  const installed = useSyncExternalStore(subscribeInstall, installState) === 'installed';
+  const installed = inApp() || useSyncExternalStore(subscribeInstall, installState) === 'installed';
 
   const onHomeClick = () => {
     navigate('/');
@@ -113,7 +114,7 @@ export function Header({ hideActionButton }: { hideActionButton?: boolean }) {
                   <Link to="/student/sign-up">{t('Sign up')}</Link>
                 </Button>
                 <Button asChild className="h-10 px-4 font-semibold">
-                  <Link to="/student/login">
+                  <Link to="/login">
                     <LogIn />
                     {t('Login')}
                   </Link>
@@ -165,7 +166,7 @@ export function Header({ hideActionButton }: { hideActionButton?: boolean }) {
                     ['/student/papers', 'Previous-year papers', FileText],
                     ['/student/account', 'Account', Settings],
                     ['/get-app', 'Get the app', Smartphone],
-                  ] as const).map(([to, label, Icon]) => (
+                  ] as const).filter(([to]) => !(to === '/get-app' && inApp())).map(([to, label, Icon]) => (
                     <DropdownMenuItem key={to} asChild className="cursor-pointer gap-2 px-3 py-2.5">
                       <Link to={to}>
                         <Icon className="w-4 h-4" /> {t(label)}

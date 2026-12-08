@@ -76,7 +76,7 @@ export default function SeriesDetail() {
   const off = percentOff(price, s.mrp);
 
   const join = async () => {
-    if (!user) return navigate('/student/login', { state: { from: location.pathname } });
+    if (!user) return navigate('/login', { state: { from: location.pathname } });
     if (!free) return navigate(`/student/checkout/series/${s.id}`);
     setJoining(true);
     try {
@@ -181,7 +181,7 @@ export default function SeriesDetail() {
                     {state.kind === 'closed' && <Badge variant="secondary">Closed</Badge>}
                     {state.kind === 'start' && (
                       <Button asChild className="h-11 px-5 font-semibold">
-                        <Link to={user ? href : '/student/login'} state={user ? undefined : { from: href }}>
+                        <Link to={user ? href : '/login'} state={user ? undefined : { from: href }}>
                           Start test
                         </Link>
                       </Button>

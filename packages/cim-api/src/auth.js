@@ -57,7 +57,7 @@ async function areasOf(env, user) {
 /** "Chrome on Android" and the like, for the list of signed-in devices. */
 function deviceName(request) {
   const ua = request?.headers.get('User-Agent') || '';
-  if (ua.startsWith('CIMIndiaApp')) return `CIM India app on ${ua.includes('iPhone') ? 'iPhone' : 'Android'}`;
+  if (ua.includes('CIMIndiaApp')) return `CIM India app on ${ua.includes('iPhone') ? 'iPhone' : 'Android'}`;
   const browser = ['Edg', 'OPR', 'Firefox', 'Chrome', 'Safari'].find((b) => ua.includes(b)) || 'Browser';
   const system = ['Android', 'iPhone', 'iPad', 'Windows', 'Mac OS', 'Linux'].find((s) => ua.includes(s)) || 'a device';
   return `${browser.replace('Edg', 'Edge').replace('OPR', 'Opera')} on ${system}`;
@@ -234,13 +234,12 @@ export async function forgotPassword(app, request) {
 
 /** Once an address is proved for the first time: open the account and say hello. */
 function welcome(app, request, person) {
-  const path = person.role === 'student' || person.role === 'parent' ? '/student/login' : `/${person.role}/login`;
   sendMail(app, {
     to: person.email,
     name: person.name,
     subject: 'Welcome to Central Institute of Management',
     message: 'Hello and welcome! Your email is confirmed and your account is ready. Sign in here:',
-    link: siteLink(app.env, request, path),
+    link: siteLink(app.env, request, '/login'),
   });
 }
 

@@ -56,7 +56,7 @@ export default function GetTheApp() {
           >
             <Icon className="h-5 w-5" />
             {label}
-            {id === mine && <span className="text-[11px] font-medium">This device</span>}
+            {id === mine && <span className="text-xs font-medium">This device</span>}
           </button>
         ))}
       </div>

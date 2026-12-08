@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Eye, EyeOff } from 'lucide-react';
-import { Button, Input, Label } from 'cim-atoms';
+import { Button, CimLoader, Input, Label } from 'cim-atoms';
 import { PolicyConsent } from '@/components/PolicyConsent';
 import { useAuthStore } from '@/store/auth';
 import { authErrorMessage } from '@/lib/authErrors';
+import { afterLogin, isStaffPath } from '@/lib/afterLogin';
 import { GoogleButton } from '@/components/GoogleButton';
 import { signInWithGoogle } from 'cim-cloud';
 
@@ -17,10 +18,11 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
+/** The one login page: students, faculty, admins and developers. */
 export default function StudentLogin() {
-  const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from || '/';
+  const [search] = useSearchParams();
+  const wanted = (location.state as { from?: string } | null)?.from || search.get('next');
 
   const { user, loading, signInWithEmail, resetPassword } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
@@ -35,14 +37,20 @@ export default function StudentLogin() {
     formState: { errors, isSubmitting },
   } = useForm<Values>({ resolver: zodResolver(schema) });
 
-  if (!loading && user) return <Navigate to={from} replace />;
+  if (!loading && user) {
+    const to = afterLogin(user.role, wanted);
+    if (!isStaffPath(to)) return <Navigate to={to} replace />;
+    // The staff pages are a separate app, so this is a full page load
+    window.location.replace(to);
+    return <CimLoader />;
+  }
 
   const onSubmit = async (values: Values) => {
     setError('');
     setInfo('');
     try {
+      // The page moves on by itself once the account is loaded, according to its role
       await signInWithEmail(values.email.trim(), values.password);
-      navigate(from, { replace: true });
     } catch (err) {
       setError(authErrorMessage(err));
     }
@@ -68,7 +76,7 @@ export default function StudentLogin() {
     <div>
       <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Log in</h1>
       <p className="text-sm text-muted-foreground mt-1">
-        Welcome back. Log in to continue your programme.
+        Students, faculty and staff all log in here.
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>

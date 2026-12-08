@@ -144,7 +144,7 @@ export default function StudentSignUp() {
       <p className="mt-6 text-sm text-center text-muted-foreground">
         Already have an account?{' '}
         <Link
-          to="/student/login"
+          to="/login"
           state={location.state}
           className="font-semibold text-primary hover:underline"
         >

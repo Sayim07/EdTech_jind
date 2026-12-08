@@ -106,7 +106,7 @@ export async function testMail(app, { to }) {
     name: 'there',
     subject: 'CIM India test email',
     message: 'If you can read this, email from your website works.',
-    link: siteLink(app.env, app.request, '/student/login'),
+    link: siteLink(app.env, app.request, '/login'),
   });
   return { to: address, status };
 }

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { API } from 'cim-cloud';
+import { Button } from 'cim-atoms';
+import { toast } from 'sonner';
+import { nativeGoogle } from '@/lib/nativeApp';
 
 interface GoogleId {
   initialize: (options: { client_id: string; callback: (answer: { credential: string }) => void }) => void;
@@ -43,7 +46,7 @@ export function GoogleButton({ label, onToken, children }: { label: string; onTo
   const [broken, setBroken] = useState(false);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || nativeGoogle()) return;
     let active = true;
     loadGoogle().then(
       () => {
@@ -61,6 +64,7 @@ export function GoogleButton({ label, onToken, children }: { label: string; onTo
   }, [id]);
 
   if (!id || broken) return null;
+  const native = nativeGoogle();
   return (
     <div className="mt-5 space-y-3">
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -68,7 +72,23 @@ export function GoogleButton({ label, onToken, children }: { label: string; onTo
         {label}
         <span className="h-px flex-1 bg-border" />
       </div>
-      <div ref={holder} className="flex min-h-11 justify-center" />
+      {native ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="h-12 w-full text-base font-semibold"
+          onClick={() =>
+            native.signIn({ clientId: id }).then(
+              ({ credential }) => credential && latest.current(credential),
+              (err: Error) => toast.error(err.message),
+            )
+          }
+        >
+          Continue with Google
+        </Button>
+      ) : (
+        <div ref={holder} className="flex min-h-11 justify-center" />
+      )}
       {children}
     </div>
   );

@@ -45,7 +45,7 @@ export default function ResetPassword() {
 
   const backToLogin = (
     <p className="mt-6 text-sm text-center text-muted-foreground">
-      <Link to="/student/login" className="font-semibold text-primary hover:underline">
+      <Link to="/login" className="font-semibold text-primary hover:underline">
         Back to log in
       </Link>
     </p>

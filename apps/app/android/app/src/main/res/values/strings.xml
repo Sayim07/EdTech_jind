@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CIM India</string>
+    <string name="title_activity_main">CIM India</string>
+    <string name="package_name">co.cimindia.student</string>
+    <string name="custom_url_scheme">co.cimindia.student</string>
+</resources>

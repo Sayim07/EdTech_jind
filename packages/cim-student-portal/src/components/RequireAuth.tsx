@@ -4,7 +4,7 @@ import { auth } from 'cim-cloud';
 import { useAuthStore } from '@/store/auth';
 import ConfirmEmail from './ConfirmEmail';
 
-/** Wraps pages that need a logged-in student; sends everyone else to /student/login. */
+/** Wraps pages that need a logged-in student; sends everyone else to /login. */
 export default function RequireAuth() {
   const { user, loading } = useAuthStore();
   const location = useLocation();
@@ -14,7 +14,7 @@ export default function RequireAuth() {
   if (!user) {
     return (
       <Navigate
-        to="/student/login"
+        to="/login"
         replace
         state={{ from: location.pathname + location.search }}
       />

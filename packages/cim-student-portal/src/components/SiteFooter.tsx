@@ -94,7 +94,7 @@ export function SiteFooter() {
             ) : (
               <>
                 <li>
-                  <Link to="/student/login" className={linkClass}>
+                  <Link to="/login" className={linkClass}>
                     Log in
                   </Link>
                 </li>

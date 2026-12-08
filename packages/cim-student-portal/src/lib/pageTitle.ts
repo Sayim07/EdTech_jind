@@ -12,7 +12,7 @@ const PAGES: [RegExp, string][] = [
   [/^\/policies/, 'Terms and policies'],
   ...POLICIES.map((p): [RegExp, string] => [new RegExp(`^${p.path}`), p.title]),
   [/^\/verify/, 'Verify'],
-  [/^\/student\/login/, 'Log in'],
+  [/^\/login/, 'Log in'],
   [/^\/student\/sign-up/, 'Create account'],
   [/^\/student\/library/, 'My library'],
   [/^\/student\/test/, 'Test'],

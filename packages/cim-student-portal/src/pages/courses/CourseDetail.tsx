@@ -59,7 +59,7 @@ export default function CourseDetail() {
 
   const join = async () => {
     if (!user) {
-      navigate('/student/login', { state: { from: location.pathname } });
+      navigate('/login', { state: { from: location.pathname } });
       return;
     }
     try {

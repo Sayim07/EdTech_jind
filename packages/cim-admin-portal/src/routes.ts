@@ -5,7 +5,6 @@ import { RouteErrorBoundary } from 'cim-atoms';
 import AdminLayout from './layouts/AdminLayout';
 import Subjects from './pages/admin/Subjects';
 import Dashboard from './pages/admin/Dashboard';
-import Login from './pages/Login';
 import { PANELS } from './lib/panel';
 
 const ReviewQuestions = lazy(() => import('./pages/admin/ReviewQuestions'));
@@ -94,19 +93,14 @@ const adminChildren = [
 ];
 
 const routes = createBrowserRouter([
-  // Sign-in pages. A static path ranks above the dynamic ":subject" route.
-  ...PANELS.map((panel) => ({
-    path: `/${panel}/login`,
-    Component: Login,
-    errorElement: createElement(RouteErrorBoundary),
-  })),
   ...PANELS.map((panel) => ({
     path: `/${panel}`,
     Component: AdminLayout,
     errorElement: createElement(RouteErrorBoundary),
     children: adminChildren,
   })),
-  { path: '/login', element: createElement(Navigate, { to: '/admin/login', replace: true }) },
+  // The login page belongs to the main site; this shows only when the staff app runs on its own in development
+  { path: '/login', element: createElement('p', { className: 'p-6' }, 'Log in on the main site.') },
   { path: '*', element: createElement(Navigate, { to: '/admin', replace: true }) },
 ]);
 

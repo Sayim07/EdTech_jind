@@ -152,7 +152,7 @@ function RichTextField({
         {showPreview && (
           <div className={cn(mode === 'split' && 'bg-muted/50')}>
             {mode === 'split' && (
-              <div className="border-b px-3 py-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+              <div className="border-b px-3 py-1 text-xs uppercase tracking-wide text-muted-foreground">
                 Preview
               </div>
             )}

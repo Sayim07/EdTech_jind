@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { inApp } from '@/lib/nativeApp';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { BadgeCheck, Printer, XCircle } from 'lucide-react';
@@ -41,7 +42,7 @@ export function VerifyCertificate() {
     <div className="mx-auto max-w-3xl py-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p className="flex items-center gap-2 font-semibold text-success"><BadgeCheck className="h-5 w-5" /> This certificate is genuine</p>
-        <Button variant="outline" onClick={() => window.print()}><Printer /> Print or save as PDF</Button>
+        {!inApp() && <Button variant="outline" onClick={() => window.print()}><Printer /> Print or save as PDF</Button>}
       </div>
       <article className="print-sheet rounded-xl border-8 border-double border-[#302080] bg-white p-6 text-center text-black sm:p-12">
         <img src={Logo} alt="Central Institute of Management" className="mx-auto h-16 w-auto" />

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Download, SquarePlus } from 'lucide-react';
 import { Button } from 'cim-atoms';
 import { useAppLink } from '@/lib/appLink';
+import { inApp } from '@/lib/nativeApp';
 import { device, install, installState, subscribeInstall } from '@/lib/install';
 
 /** The short version on the account page: the one thing that fits this device, and where the help is. */
@@ -10,6 +11,9 @@ export default function GetApp() {
   const link = useAppLink();
   const state = useSyncExternalStore(subscribeInstall, installState);
   const kind = device();
+
+  // Already in it
+  if (inApp()) return null;
 
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-5">

@@ -123,7 +123,7 @@ export function Timetable({ studentId }: { studentId?: string }) {
         <CalendarClock className="h-5 w-5 shrink-0 text-primary" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
-            {c.title} {live && <span className="ml-1 rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase text-white">Live now</span>}
+            {c.title} {live && <span className="ml-1 rounded bg-destructive px-1.5 py-0.5 text-xs font-bold uppercase text-white">Live now</span>}
           </p>
           <p className="text-sm text-muted-foreground">
             {dateTime(c.startsAt)} · {c.durationMin || 60} min{c.teacher ? ` · ${c.teacher}` : ''}
@@ -280,7 +280,7 @@ export function StudentReport({ studentId, feeAction }: { studentId?: string; fe
                   <p className="text-sm font-medium">{a.name}: {a.total ? Math.round((a.present / a.total) * 100) : 0}% <span className="text-muted-foreground">({a.present} of {a.total} classes)</span></p>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {a.recent.map((r) => (
-                      <span key={r.date} title={r.date} className={cn('rounded px-1.5 py-0.5 text-[11px] font-bold text-white', r.mark === 'A' ? 'bg-destructive' : r.mark === 'L' ? 'bg-amber-500' : 'bg-success')}>{r.mark}</span>
+                      <span key={r.date} title={r.date} className={cn('rounded px-1.5 py-0.5 text-xs font-bold text-white', r.mark === 'A' ? 'bg-destructive' : r.mark === 'L' ? 'bg-amber-500' : 'bg-success')}>{r.mark}</span>
                     ))}
                   </div>
                 </li>

@@ -1,7 +1,7 @@
 # Central Institute of Management
 
 Courses, proctored test series, question practice and classroom records, for students, teachers and admins.
-Everything runs on one free Cloudflare Worker.
+Everything runs on one Cloudflare Worker.
 
 ## Folders
 
@@ -12,9 +12,8 @@ packages/
   cim-api/              the server: Cloudflare Worker, D1 database, files
   cim-cloud/            how both websites talk to the server
   cim-atoms/            shared screens and components
-android-native/              the Android app for students (Kotlin)
 scripts/                     build the combined site, make notification keys
-docs/                        feature list, putting it online, Android, backups
+docs/                        feature list and putting it online
 ```
 
 ## Run it on your computer
@@ -25,7 +24,7 @@ No Cloudflare account is needed.
 npm install --legacy-peer-deps
 ```
 
-First time only (loads the question backup from `backups/`, then demo courses and one account per role):
+First time only (creates the database, then adds demo courses and one account per role):
 
 ```powershell
 npm run db:setup
@@ -68,5 +67,4 @@ npm run lint
 
 - [Features](docs/FEATURE-LIST.md)
 - [Put it online](docs/CLOUDFLARE.md)
-- [Android app](docs/ANDROID.md)
-- [Backups](docs/QUESTION-BACKUP.md)
+- [Move the old data across](docs/CLOUDFLARE.md#moving-the-old-data-across)

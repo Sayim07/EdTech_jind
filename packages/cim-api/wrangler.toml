@@ -1,4 +1,5 @@
-name = "cimindia"
+# Not "cimindia": that Worker is the current live app. Rename only when you mean to replace it.
+name = "cimindia-platform"
 main = "src/index.js"
 compatibility_date = "2026-06-01"
 # Set account_id after `npx wrangler login`, so a deploy can never land in another account.
@@ -32,8 +33,8 @@ binding = "FILES"
 id = "00000000000000000000000000000000"
 
 [env.production]
-name = "cimindia"
-vars = { ALLOWED_ORIGINS = "", APP_DOWNLOAD_URL = "https://cimindia.co.in/api/app/android" }
+name = "cimindia-platform"
+vars = { ALLOWED_ORIGINS = "", APP_DOWNLOAD_URL = "" }
 
 # The ids below are filled in when the database and storage are created on the CIM Cloudflare account.
 [[env.production.d1_databases]]

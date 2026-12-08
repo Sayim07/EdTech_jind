@@ -19,7 +19,7 @@ const named = async (name: string, field: string, value: string) =>
     .sort((a, b) => a.name.localeCompare(b.name));
 
 function sample() {
-  const rows = [COLUMNS.join(','), '"What is the SI unit of force?",Newton,Joule,Watt,Pascal,A,MCQ,Easy,"F = ma","Force is mass times acceleration.",,NEET,2024'];
+  const rows = [COLUMNS.join(','), '"Which of the four Ps covers discounts?",Product,Price,Place,Promotion,B,MCQ,Easy,"Think about what the buyer pays.","A discount changes the price.",,Certificate,2026'];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
   a.download = 'questions-sample.csv';

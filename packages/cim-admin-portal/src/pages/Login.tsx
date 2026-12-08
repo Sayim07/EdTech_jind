@@ -65,9 +65,9 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#0b1433] sm:flex sm:items-center sm:justify-center sm:px-4 sm:py-10">
+    <div className="flex min-h-dvh flex-col bg-[#0b1433] sm:items-center sm:justify-center sm:px-4 sm:py-10">
       {/* Phones: brand header with the form on a sheet. Wider screens: a centred card. */}
-      <div className="w-full sm:max-w-md sm:overflow-hidden sm:rounded-3xl sm:shadow-2xl">
+      <div className="flex w-full flex-1 flex-col sm:max-w-md sm:flex-none sm:overflow-hidden sm:rounded-3xl sm:shadow-2xl">
         <div className="flex flex-col items-center px-6 pb-14 pt-8 text-center text-white">
           <span className="mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-xl">
             <img src={Logo} alt="Central Institute of Management" className="w-[84%]" />
@@ -76,7 +76,7 @@ export default function Login() {
           <p className="mt-1 max-w-xs text-sm text-white/80">{INTRO[panel]}</p>
         </div>
 
-        <div className="-mt-8 min-h-[60dvh] rounded-t-[2rem] bg-card px-5 pb-8 pt-6 sm:min-h-0 sm:px-8">
+        <div className="-mt-8 flex-1 rounded-t-[2rem] bg-card px-5 pb-8 pt-6 sm:px-8">
         <form className="mt-6 space-y-4" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>

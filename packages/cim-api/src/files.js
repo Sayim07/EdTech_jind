@@ -70,6 +70,13 @@ function partsOf(path) {
 
 const isPublic = ([root]) => root === 'course-covers' || root === 'profiles' || root === 'site';
 
+/** courses/{courseId}/{lessonId}/name belongs to a lesson anyone logged in may try. */
+async function isPreview(env, [, courseId, lessonId, name]) {
+  if (!name) return false;
+  const course = await getDoc(env, `courses/${courseId}`);
+  return course?.status === 'published' && (await getDoc(env, `courses/${courseId}/lessons/${lessonId}`))?.isFreePreview === true;
+}
+
 async function mayRead(app, parts) {
   const { user, env } = app;
   const [root, owner] = parts;
@@ -82,7 +89,7 @@ async function mayRead(app, parts) {
     return root === 'courses';
   }
   if (root === 'submissions') return owner === user.id;
-  if (root === 'courses') return hasCourse(env, user.id, owner);
+  if (root === 'courses') return (await hasCourse(env, user.id, owner)) || isPreview(env, parts);
   return false;
 }
 

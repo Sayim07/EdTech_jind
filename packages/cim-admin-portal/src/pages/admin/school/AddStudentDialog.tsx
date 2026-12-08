@@ -46,7 +46,7 @@ export function CopyLink({ link }: { link: string }) {
   );
 }
 
-/** Add a student at the desk: no billing for offline coaching, or an invoice you write yourself. */
+/** Add a student at the desk: no billing for offline classes, or an invoice you write yourself. */
 export default function AddStudentDialog({ existing, onClose }: { existing?: { name?: string; email?: string }; onClose: () => void }) {
   const qc = useQueryClient();
   const [name, setName] = useState(existing?.name ?? '');
@@ -83,7 +83,7 @@ export default function AddStudentDialog({ existing, onClose }: { existing?: { n
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{existing ? 'Enrol or bill this student' : 'Add a student'}</DialogTitle>
-          <DialogDescription>For offline coaching or payments taken in person. Students can still buy online themselves.</DialogDescription>
+          <DialogDescription>For classroom students or payments taken in person. Students can still buy online themselves.</DialogDescription>
         </DialogHeader>
 
         {result ? (
@@ -135,7 +135,7 @@ export default function AddStudentDialog({ existing, onClose }: { existing?: { n
             <fieldset>
               <legend className="mb-1 text-sm font-medium">Is billing required?</legend>
               <div className="grid gap-2 sm:grid-cols-2">
-                {([['none', 'No billing', 'Offline coaching. No order, no invoice.'], ['manual', 'Manual payment', 'You write the amount; an invoice is made.']] as const).map(([value, label, text]) => (
+                {([['none', 'No billing', 'Classroom student. No order, no invoice.'], ['manual', 'Manual payment', 'You write the amount; an invoice is made.']] as const).map(([value, label, text]) => (
                   <button key={value} type="button" aria-pressed={billing === value} onClick={() => setBilling(value)} className={cn('rounded-lg border p-3 text-left', billing === value ? 'border-primary bg-secondary' : 'border-border')}>
                     <span className="block text-sm font-bold">{label}</span>
                     <span className="block text-xs text-muted-foreground">{text}</span>

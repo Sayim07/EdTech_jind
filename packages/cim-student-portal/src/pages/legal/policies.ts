@@ -1,5 +1,5 @@
 // The wording of every policy. Each statement about data and tests describes what the code does,
-// so change the page when the behaviour changes. Open points for the owner: docs/POLICY-REVIEW.md.
+// so change the page when the behaviour changes. The owner should have these checked before launch.
 import type { PolicyPath } from '@/lib/policyList';
 
 export interface Section {
@@ -20,12 +20,12 @@ export const POLICY_UPDATED = '3 December 2026';
 export const POLICY_TEXT: Record<PolicyPath, PolicyText> = {
   '/terms': {
     intro:
-      'These terms apply to the Central Institute of Management website and Android app, including free practice, test series, courses, notes, live classes and chat. By using them or creating an account you agree to these terms and to the policies linked below.',
+      'These terms apply to the Central Institute of Management website and Android app, including admission applications, free practice, test series, courses, notes, live classes and chat. By using them or creating an account you agree to these terms and to the policies linked below.',
     sections: [
       {
         heading: 'Who may use CIM India',
         body: [
-          'CIM India is meant for students preparing for exams such as NEET and JEE. If you are under 18, use it only with the agreement of a parent or guardian, who accepts these terms for you.',
+          'CIM India is meant for people studying our certificate, diploma and short courses. If you are under 18, use it only with the agreement of a parent or guardian, who accepts these terms for you.',
         ],
       },
       {
@@ -73,7 +73,7 @@ export const POLICY_TEXT: Record<PolicyPath, PolicyText> = {
       {
         heading: 'Law and changes',
         body: [
-          'Indian law applies, and the courts in Kolkata, West Bengal, have jurisdiction. We may update these terms; the date at the top shows the latest version. Using CIM India after a change means you accept it.',
+          'Indian law applies, and the courts in Ambala, Haryana, have jurisdiction. We may update these terms; the date at the top shows the latest version. Using CIM India after a change means you accept it.',
         ],
       },
     ],
@@ -90,6 +90,7 @@ export const POLICY_TEXT: Record<PolicyPath, PolicyText> = {
       {
         heading: 'What we collect',
         list: [
+          'Admission application: the name, contact details, qualification and message you send with it.',
           'Account: name, email address, and if you add them phone number, school, date of birth, target exams and profile picture.',
           'Password: it is scrambled on your device before it is sent. We store only a further scrambled form, never the password itself.',
           'Study: answers, scores, ranks, lesson progress, saved notes, assignments you upload, attendance, certificates, reviews.',
@@ -199,7 +200,7 @@ export const POLICY_TEXT: Record<PolicyPath, PolicyText> = {
   },
 
   '/delivery-policy': {
-    intro: 'Everything sold on CIM India is a digital or coaching service. Nothing is posted or shipped, and there are no delivery charges.',
+    intro: 'Everything sold on CIM India is a digital or teaching service. Nothing is posted or shipped, and there are no delivery charges.',
     sections: [
       {
         heading: 'When you get access',
@@ -319,7 +320,7 @@ export const POLICY_TEXT: Record<PolicyPath, PolicyText> = {
       {
         heading: 'Ownership',
         body: [
-          'The CIM India name and logo, videos, notes, PDFs, questions, solutions, reports and software belong to Central Institute of Management, its teachers or those who licensed them to us. Names of examinations such as NEET and JEE, and past papers set by others, belong to their owners.',
+          'The CIM India name and logo, videos, notes, PDFs, questions, solutions, reports and software belong to Central Institute of Management, its teachers or those who licensed them to us. Names of examinations and bodies, and papers set by others, belong to their owners.',
         ],
       },
       {
@@ -345,12 +346,12 @@ export const POLICY_TEXT: Record<PolicyPath, PolicyText> = {
       {
         heading: 'Results',
         body: [
-          'We help you prepare. We do not guarantee any marks, rank, selection or admission. Scores, ranks, percentiles and progress shown here are for practice and are not predictions of any official examination.',
+          'We help you learn. We do not guarantee any marks, rank, job, promotion or admission elsewhere. Scores, ranks, percentiles and progress shown here describe your study with us only.',
         ],
       },
       {
         heading: 'No official link',
-        body: ['CIM India is not part of, or endorsed by, the National Testing Agency, any examination board, college or government body. Always check official sources for dates, syllabus and rules.'],
+        body: ['A certificate from us shows that you completed a course with Central Institute of Management. Before relying on it for a job, further study or a licence, check that the employer or body concerned accepts it.'],
       },
       {
         heading: 'Accuracy and links',

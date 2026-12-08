@@ -60,7 +60,7 @@ export async function grantStatements(env, person, items, { source, orderId = nu
 
 /**
  * Adds a student at the desk.
- *   billing "none"   offline coaching: access only, no order and no invoice
+ *   billing "none"   offline classes: access only, no order and no invoice
  *   billing "manual" you type the amount and how it was paid; an invoice is made
  * An existing account is reused, so the same call also bills or enrols a current student.
  */

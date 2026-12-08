@@ -19,7 +19,7 @@
     "test": "turbo run test:run",
     "format": "prettier --write .",
     "clean": "turbo run clean",
-    "db:setup": "npm run db:schema --workspace=cim-api && npm run db:import --workspace=cim-api",
+    "db:setup": "npm run db:schema --workspace=cim-api",
     "db:seed": "npm run db:seed --workspace=cim-api",
     "site:build": "node scripts/build-site.mjs",
     "site:local": "npm run site:build && npm run dev:api",

@@ -150,6 +150,11 @@
   overflow: hidden !important;
   margin: 0 auto;
 }
+/* The library's own arrows and counter; the lesson has its own below the slide */
+.slides .pptx-preview-wrapper-next,
+.slides .pptx-preview-wrapper-pagination {
+  display: none !important;
+}
 
 /* Course player */
 @keyframes watermark-drift {

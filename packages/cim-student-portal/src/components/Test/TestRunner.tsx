@@ -252,7 +252,7 @@ export default function TestRunner({ session, stream, onFinished }: Props) {
 
   const q = questions[index];
 
-  // Papers with more than one subject get a button for each, as in NEET and JEE
+  // Papers with more than one subject get a button for each, so they can be answered section by section
   const sections = useMemo(() => {
     const first = new Map<string, number>();
     questions.forEach((x, i) => {

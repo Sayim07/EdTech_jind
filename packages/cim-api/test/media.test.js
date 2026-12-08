@@ -37,3 +37,18 @@ test('course media: large audio is accepted with R2, plays in the page and can b
   const rest = await app.call('GET', path, { token: admin.token, headers: { Range: 'bytes=7-' } });
   assert.equal(rest.body, '789');
 });
+
+test('course media: a free preview lesson opens its file, the rest of the course stays closed', async () => {
+  const app = startApp({ BUCKET: bucket() });
+  const admin = await app.account('admin@t.test', 'admin');
+  const student = await app.account('student@t.test');
+  await app.set(admin, 'courses/c1', { title: 'Food', status: 'published', price: 10 });
+  await app.set(admin, 'courses/c1/lessons/free', { title: 'Try', type: 'audio', order: 1, isFreePreview: true });
+  await app.set(admin, 'courses/c1/lessons/paid', { title: 'Rest', type: 'audio', order: 2, isFreePreview: false });
+  for (const id of ['free', 'paid']) {
+    await app.call('PUT', `/files/courses/c1/${id}/a.m4a`, { token: admin.token, raw: Buffer.from('x'), headers: { 'Content-Type': 'audio/mp4' } });
+  }
+  assert.equal((await app.call('GET', '/files/courses/c1/free/a.m4a', { token: student.token })).status, 200);
+  assert.equal((await app.call('GET', '/files/courses/c1/paid/a.m4a', { token: student.token })).status, 403);
+  assert.equal((await app.call('GET', '/files/courses/c1/free/a.m4a')).status, 403, 'logged out');
+});

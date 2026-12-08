@@ -91,7 +91,7 @@ export default function Learn() {
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <main className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{current.title}</h1>
@@ -230,7 +230,7 @@ export default function Learn() {
           )}
         </main>
 
-        <aside aria-label="Course content" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+        <aside aria-label="Course content" className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
           <h2 className="mb-3 text-lg font-bold">Course content</h2>
           <CurriculumList
             courseId={courseId!}

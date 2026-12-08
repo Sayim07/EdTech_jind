@@ -1,7 +1,6 @@
 // Sample data for the database on THIS computer, so every screen has something to show.
 //
 //   npm run db:schema     once
-//   npm run db:import     the real question bank (optional)
 //   npm run db:seed       demo questions, courses, test series, coupons and one account per role
 //
 // It never touches Cloudflare. Stop the local server before running it.

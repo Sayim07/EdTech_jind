@@ -24,7 +24,8 @@
     "site:build": "node scripts/build-site.mjs",
     "site:local": "npm run site:build && npm run dev:api",
     "cf:login": "npx wrangler@4 login",
-    "deploy:cf": "npm run site:build && npm run deploy --workspace=cim-api"
+    "deploy:cf": "npm run site:build && npm run deploy --workspace=cim-api",
+    "migrate": "npm run migrate --workspace=cim-api --"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.0",

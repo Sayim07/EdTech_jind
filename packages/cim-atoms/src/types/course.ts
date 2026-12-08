@@ -12,11 +12,14 @@
  */
 
 export type CourseStatus = 'draft' | 'published';
-export type LessonType = 'video' | 'pdf' | 'assignment' | 'note' | 'test';
+export type LessonType = 'video' | 'audio' | 'slides' | 'image' | 'pdf' | 'assignment' | 'note' | 'test';
 export type EnrollmentSource = 'free' | 'manual' | 'payment' | 'offline' | 'batch' | 'bundle';
 
 export interface LessonTypeCounts {
   video: number;
+  audio: number;
+  slides: number;
+  image: number;
   pdf: number;
   assignment: number;
   note: number;
@@ -74,6 +77,9 @@ export interface LessonContent {
   /** Storage path of the PDF, e.g. courses/{courseId}/{lessonId}/notes.pdf */
   pdfPath?: string;
   pdfName?: string;
+  /** Audio recording, PowerPoint slides or infographic */
+  filePath?: string;
+  fileName?: string;
   /** Assignment brief */
   instructions?: string;
   dueDate?: string;
@@ -134,11 +140,16 @@ export interface Submission {
 
 export const LESSON_TYPE_LABEL: Record<LessonType, string> = {
   video: 'Video',
+  audio: 'Audio',
+  slides: 'Slides',
+  image: 'Infographic',
   pdf: 'PDF',
   assignment: 'Assignment',
   note: 'Reading',
   test: 'Test',
 };
+
+export const noLessons = (): LessonTypeCounts => ({ video: 0, audio: 0, slides: 0, image: 0, pdf: 0, assignment: 0, note: 0, test: 0 });
 
 export const COURSE_CATEGORIES = ['Management', 'Finance', 'Marketing', 'Technology', 'Health', 'Law', 'Education', 'Travel', 'Food History', 'Other'] as const;
 export const COURSE_LEVELS = ['Certificate', 'Diploma', 'Advanced Diploma', 'Beginner', 'All levels'] as const;

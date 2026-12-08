@@ -145,6 +145,12 @@
   padding-top: var(--sat);
 }
 
+/* Slides are paged with the arrows, without an inner scrollbar */
+.slides .pptx-preview-wrapper {
+  overflow: hidden !important;
+  margin: 0 auto;
+}
+
 /* Course player */
 @keyframes watermark-drift {
   0%   { top: 8%;  left: 4%; }

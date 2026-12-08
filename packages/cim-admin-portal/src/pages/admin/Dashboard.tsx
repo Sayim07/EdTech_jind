@@ -81,6 +81,9 @@ function EnrollmentChart({ data }: { data: { label: string; count: number }[] })
 
 const DONUT_COLORS: Record<LessonType, string> = {
   video: 'var(--primary)',
+  audio: 'var(--brand)',
+  slides: 'oklch(0.65 0.12 220)',
+  image: 'oklch(0.7 0.13 50)',
   pdf: 'var(--gold)',
   assignment: 'var(--success)',
   note: 'var(--muted-foreground)',

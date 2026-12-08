@@ -18,6 +18,7 @@ import YouTubePlayer from '@/components/Course/YouTubePlayer';
 import SecurePdfViewer from '@/components/Course/SecurePdfViewer';
 import AssignmentLesson from '@/components/Course/AssignmentLesson';
 import TestLesson from '@/components/Course/TestLesson';
+import { AudioLesson, ImageLesson, SlidesLesson } from '@/components/Course/MediaLessons';
 import LessonExtras from '@/components/Course/LessonExtras';
 
 export default function Learn() {
@@ -130,6 +131,20 @@ export default function Learn() {
                   onEnded={() => enrolled && setDone(true)}
                 />
               )}
+
+              {current.type === 'audio' && content.data.filePath && (
+                <AudioLesson
+                  key={current.id}
+                  path={content.data.filePath}
+                  startAt={progress.data?.positions?.[current.id] ?? 0}
+                  onProgress={(s) => enrolled && save.mutate({ positions: { [current.id]: Math.floor(s) }, lastLessonId: current.id })}
+                  onEnded={() => enrolled && setDone(true)}
+                />
+              )}
+
+              {current.type === 'slides' && content.data.filePath && <SlidesLesson key={current.id} path={content.data.filePath} watermark={user.email} />}
+
+              {current.type === 'image' && content.data.filePath && <ImageLesson key={current.id} path={content.data.filePath} title={current.title} watermark={user.email} />}
 
               {current.type === 'pdf' && content.data.pdfPath && (
                 <SecurePdfViewer key={current.id} path={content.data.pdfPath} watermark={user.email} />

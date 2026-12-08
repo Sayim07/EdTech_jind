@@ -10,6 +10,7 @@ import { pbkdf2Sync, randomBytes, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { getPlatformProxy } from 'wrangler';
 import { putStatement } from '../src/store.js';
+import { fileStore } from '../src/files.js';
 import { recount } from '../src/questions.js';
 
 const proxy = await getPlatformProxy({ configPath: fileURLToPath(new URL('../wrangler.toml', import.meta.url)) });
@@ -23,7 +24,7 @@ const collection = (path) => ({
   }),
 });
 const db = { collection };
-const saveFile = (path, bytes, type) => env.FILES.put(path, new Uint8Array(bytes), { metadata: { type } });
+const saveFile = (path, bytes, type) => fileStore(env).put(path, new Uint8Array(bytes), type);
 
 // subject -> [chapter name, [topic names]]
 const CURRICULUM = {

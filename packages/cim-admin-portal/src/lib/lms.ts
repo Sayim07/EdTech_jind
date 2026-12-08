@@ -1,3 +1,4 @@
+import { noLessons } from 'cim-atoms';
 import type {
   Course,
   Enrollment,
@@ -63,7 +64,7 @@ export async function saveCourse(input: CourseInput): Promise<string> {
   await setDoc(ref, {
     ...clean(fields),
     lessonCount: 0,
-    typeCounts: { video: 0, pdf: 0, assignment: 0, note: 0, test: 0 },
+    typeCounts: noLessons(),
     createdAt: now,
     updatedAt: now,
   });
@@ -112,7 +113,7 @@ export async function recalcCourseStats(courseId: string): Promise<void> {
   const { database, collection, doc, getDocs, setDoc } = await getDb();
   const snap = await getDocs(collection(database, 'courses', courseId, 'lessons'));
 
-  const typeCounts: LessonTypeCounts = { video: 0, pdf: 0, assignment: 0, note: 0, test: 0 };
+  const typeCounts: LessonTypeCounts = noLessons();
   snap.docs.forEach((d) => {
     const type = d.data().type as LessonType;
     if (type in typeCounts) typeCounts[type] += 1;
@@ -396,7 +397,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     });
   }
 
-  const typeCounts: LessonTypeCounts = { video: 0, pdf: 0, assignment: 0, note: 0, test: 0 };
+  const typeCounts: LessonTypeCounts = noLessons();
   courses.forEach((c) => {
     (Object.keys(typeCounts) as LessonType[]).forEach((t) => {
       typeCounts[t] += c.typeCounts?.[t] ?? 0;

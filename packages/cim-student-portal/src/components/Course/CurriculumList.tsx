@@ -1,3 +1,4 @@
+import { Headphones, Image as ImageIcon, Presentation } from 'lucide-react';
 import { Link } from 'react-router';
 import { BookOpen, CheckCircle2, ClipboardList, FileText, ListChecks, Lock, PlayCircle } from 'lucide-react';
 import { Badge, cn } from 'cim-atoms';
@@ -5,6 +6,9 @@ import type { Lesson, LessonType, Section } from 'cim-atoms';
 
 const ICON: Record<LessonType, typeof PlayCircle> = {
   video: PlayCircle,
+  audio: Headphones,
+  slides: Presentation,
+  image: ImageIcon,
   pdf: FileText,
   assignment: ClipboardList,
   note: BookOpen,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ClipboardList, FileText, ListChecks, PlayCircle, Upload } from 'lucide-react';
+import { BookOpen, ClipboardList, FileText, ListChecks, PlayCircle, Upload, Headphones, Presentation, Image as ImageIcon } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
@@ -25,11 +25,21 @@ import { Field, NativeSelect } from '@/components/ui/kit';
 
 const TYPES: { type: LessonType; icon: typeof PlayCircle; hint: string }[] = [
   { type: 'video', icon: PlayCircle, hint: 'Unlisted YouTube link' },
+  { type: 'audio', icon: Headphones, hint: 'Recording or podcast' },
+  { type: 'slides', icon: Presentation, hint: 'PowerPoint file' },
+  { type: 'image', icon: ImageIcon, hint: 'Infographic picture' },
   { type: 'pdf', icon: FileText, hint: 'Locked PDF notes' },
   { type: 'assignment', icon: ClipboardList, hint: 'Students upload work' },
   { type: 'note', icon: BookOpen, hint: 'Plain reading text' },
   { type: 'test', icon: ListChecks, hint: 'MCQ test from a series' },
 ];
+
+/** Lesson types that are one uploaded file */
+const MEDIA: Partial<Record<LessonType, { label: string; accept: string; ending: RegExp }>> = {
+  audio: { label: 'Audio file', accept: '.mp3,.m4a,audio/*', ending: /\.(mp3|m4a|aac|ogg|wav)$/i },
+  slides: { label: 'PowerPoint file', accept: '.pptx', ending: /\.pptx$/i },
+  image: { label: 'Infographic', accept: 'image/png,image/jpeg,image/webp', ending: /\.(png|jpe?g|webp)$/i },
+};
 
 interface Props {
   courseId: string;
@@ -121,6 +131,7 @@ export default function LessonDialog({
   const [form, setForm] = useState<FormState>(EMPTY);
   const [pdf, setPdf] = useState<File | null>(null);
   const [attachment, setAttachment] = useState<File | null>(null);
+  const [media, setMedia] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -128,6 +139,7 @@ export default function LessonDialog({
     if (!open) return;
     setPdf(null);
     setAttachment(null);
+    setMedia(null);
     setError('');
     setForm({
       ...EMPTY,
@@ -161,6 +173,10 @@ export default function LessonDialog({
     if (!title) return setError('Give the lesson a title.');
     if (!form.sectionId) return setError('Choose a section.');
 
+    const kind = MEDIA[form.type];
+    const keep = lesson?.type === form.type ? content?.filePath : undefined;
+    if (kind && !media && !keep) return setError(`Choose the ${kind.label.toLowerCase()}.`);
+    if (kind && media && !kind.ending.test(media.name)) return setError('That file type does not match this lesson.');
     if (form.type === 'video' && !youtubeId) return setError('Paste a valid YouTube link.');
     if (form.type === 'pdf' && !pdf && !content?.pdfPath) return setError('Choose a PDF file.');
     if (form.type === 'pdf' && pdf && pdf.type !== 'application/pdf') return setError('That file is not a PDF.');
@@ -174,6 +190,14 @@ export default function LessonDialog({
       let body: LessonContent = {};
 
       if (form.type === 'video') body = { youtubeId: youtubeId! };
+
+      if (kind) {
+        body = { filePath: keep, fileName: content?.fileName };
+        if (media) {
+          const up = await uploadCourseFile(courseId, id, media);
+          body = { filePath: up.path, fileName: up.name };
+        }
+      }
 
       if (form.type === 'pdf') {
         body = { pdfPath: content?.pdfPath, pdfName: content?.pdfName };
@@ -232,14 +256,17 @@ export default function LessonDialog({
           <DialogDescription>Choose what kind of lesson this is, then fill in its content.</DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" role="radiogroup" aria-label="Lesson type">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Lesson type">
           {TYPES.map(({ type, icon: Icon, hint }) => (
             <button
               key={type}
               type="button"
               role="radio"
               aria-checked={form.type === type}
-              onClick={() => set('type', type)}
+              onClick={() => {
+                setMedia(null);
+                set('type', type);
+              }}
               className={cn(
                 'flex flex-col items-center gap-1 rounded-lg border p-3 text-center transition-colors',
                 form.type === type ? 'border-primary bg-primary/10' : 'border-border hover:bg-muted',
@@ -287,6 +314,12 @@ export default function LessonDialog({
                   )}
                 </div>
               )}
+            </Field>
+          )}
+
+          {MEDIA[form.type] && (
+            <Field label={MEDIA[form.type]!.label} hint="Only enrolled students can open it.">
+              <FilePicker key={form.type} label="Choose a file" accept={MEDIA[form.type]!.accept} file={media} existing={lesson?.type === form.type ? content?.fileName : undefined} onPick={setMedia} />
             </Field>
           )}
 

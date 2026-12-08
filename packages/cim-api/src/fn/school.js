@@ -222,7 +222,7 @@ async function makeCertificate(app, { userId, userName, courseId, courseTitle })
   const { env } = app;
   const existing = await queryDocs(env, 'certificates', { where: [['userId', '==', userId], ['courseId', '==', courseId]], limit: 1 });
   if (existing.length) return { code: existing[0].id };
-  const code = `DSC${randomHex(5).toUpperCase()}`;
+  const code = `CIM-${randomHex(5).toUpperCase()}`;
   await env.DB.batch([
     putStatement(env, `certificates/${code}`, { userId, userName, courseId, courseTitle, issuedAt: Date.now() }),
     noticeStatement(env, userId, 'Certificate ready', courseTitle, `/verify/${code}`),
@@ -260,7 +260,7 @@ export async function issueCertificate(app, { userId, courseId }) {
 
 /** Public: is this certificate real? */
 export async function verifyCertificate(app, { code }) {
-  const found = /^DSC[0-9A-F]{10}$/.test(String(code)) ? await getDoc(app.env, `certificates/${code}`) : null;
+  const found = /^CIM-[0-9A-F]{10}$/.test(String(code)) ? await getDoc(app.env, `certificates/${code}`) : null;
   if (!found) return { valid: false };
   return { valid: true, code, userName: found.userName, courseTitle: found.courseTitle, issuedAt: found.issuedAt };
 }

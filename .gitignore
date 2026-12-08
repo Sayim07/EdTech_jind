@@ -29,3 +29,7 @@ backups/
 packages/cim-api/.import/
 .dev.vars
 dist-site/
+
+# Migration output holds personal data
+migration/
+.env

@@ -6,6 +6,7 @@ import { getDoc } from './store.js';
 
 const MB = 1024 * 1024;
 const IMAGE = /^image\/(png|jpeg|gif|webp)$/;
+const AUDIO = /^audio\/(mpeg|mp4|x-m4a|m4a|aac|ogg|wav|webm)$/;
 const LINK_SECONDS = 60 * 60;
 const MAX_PHOTOS = 40; // a four-hour test, with spares for resumed sessions
 
@@ -27,7 +28,7 @@ export function fileStore(env) {
   const pick = (path) => (path.startsWith('proctoring/') ? photos : files);
   return {
     put: (path, bytes, type) => pick(path).put(path, bytes, type),
-    get: (path) => pick(path).get(path),
+    get: (path, range) => pick(path).get(path, range),
     exists: (path) => pick(path).exists(path),
     remove: (path) => pick(path).remove(path),
   };
@@ -37,9 +38,10 @@ function blobStore(env) {
   if (env.BUCKET) {
     return {
       put: (path, bytes, type) => env.BUCKET.put(path, bytes, { httpMetadata: { contentType: type } }),
-      get: async (path) => {
-        const o = await env.BUCKET.get(path);
-        return o && { body: o.body, type: o.httpMetadata?.contentType };
+      // `range` is { offset, length } so audio can be scrubbed without downloading all of it
+      get: async (path, range) => {
+        const o = await env.BUCKET.get(path, range ? { range } : undefined);
+        return o && { body: o.body, type: o.httpMetadata?.contentType, size: o.size, ranged: Boolean(range) };
       },
       exists: async (path) => Boolean(await env.BUCKET.head(path)),
       remove: (path) => env.BUCKET.delete(path),
@@ -95,7 +97,8 @@ async function uploadLimit(app, parts, type) {
   if (root === 'courses' && can(user, 'courses')) {
     const course = isAdmin(user) ? null : await getDoc(app.env, `courses/${owner}`);
     if (course && !manages(user, course)) throw new HttpError(403, 'This is another teacher’s course.');
-    return 24 * MB;
+    // Recordings and slide decks are large. KV stops at 25 MB; with R2 the limit is the request size.
+    return (app.env.BUCKET ? 95 : 24) * MB;
   }
   if (root === 'papers' && can(user, 'papers')) return 24 * MB;
   // Home page banners
@@ -165,10 +168,12 @@ export async function handleFile(app, request, url) {
     sameString(url.searchParams.get('signature') || '', await hmac(await signingSecret(app.env), `${path}\n${expires}`));
   if (!signed && !(await mayRead(app, parts))) throw new HttpError(403, 'You cannot open this file.');
 
-  const file = await store.get(path);
+  const wanted = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('Range') || '');
+  const range = wanted && { offset: Number(wanted[1]), ...(wanted[2] ? { length: Number(wanted[2]) - Number(wanted[1]) + 1 } : {}) };
+  const file = await store.get(path, range && !(range.length < 1) ? range : null);
   if (!file) throw new HttpError(404, 'File not found.');
   const type = file.type || 'application/octet-stream';
-  const viewable = IMAGE.test(type) || type === 'application/pdf';
+  const viewable = IMAGE.test(type) || AUDIO.test(type) || type === 'application/pdf';
   const headers = {
     'Content-Type': viewable ? type : 'application/octet-stream',
     'X-Content-Type-Options': 'nosniff',
@@ -176,5 +181,9 @@ export async function handleFile(app, request, url) {
     'Content-Disposition': `${viewable ? 'inline' : 'attachment'}; filename="${parts.at(-1).replace(/[^\w.-]+/g, '_')}"`,
     'Cache-Control': isPublic(parts) ? 'public, max-age=3600' : 'private, no-store',
   };
-  return new Response(file.body, { headers });
+  if (file.size !== undefined) headers['Accept-Ranges'] = 'bytes';
+  if (!file.ranged) return new Response(file.body, { headers });
+  const end = Math.min(file.size, range.offset + (range.length ?? file.size)) - 1;
+  headers['Content-Range'] = `bytes ${range.offset}-${end}/${file.size}`;
+  return new Response(file.body, { status: 206, headers });
 }

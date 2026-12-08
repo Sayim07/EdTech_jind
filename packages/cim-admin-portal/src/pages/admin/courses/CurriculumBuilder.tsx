@@ -9,6 +9,9 @@ import {
   ListChecks,
   Pencil,
   PlayCircle,
+  Headphones,
+  Presentation,
+  Image as ImageIcon,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -46,6 +49,9 @@ import LessonDialog from './LessonDialog';
 
 const TYPE_ICON: Record<LessonType, typeof PlayCircle> = {
   video: PlayCircle,
+  audio: Headphones,
+  slides: Presentation,
+  image: ImageIcon,
   pdf: FileText,
   assignment: ClipboardList,
   note: BookOpen,

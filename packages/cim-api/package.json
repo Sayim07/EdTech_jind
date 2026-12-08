@@ -9,9 +9,11 @@
     "db:schema": "wrangler d1 execute cimindia --local --file=schema.sql -y",
     "db:import": "node scripts/import-backup.mjs --apply",
     "db:seed": "node scripts/seed-local.mjs",
-    "test:run": "node --test"
+    "test:run": "node --test",
+    "migrate": "node scripts/migrate/run.mjs"
   },
   "devDependencies": {
+    "pg": "^8.23.1",
     "wrangler": "^4.0.0"
   }
 }

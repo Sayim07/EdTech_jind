@@ -88,11 +88,13 @@ shown again.
 
 ## Later updates
 
+Push to `main` of `github.com/gexart/cimindia`. GitHub Actions (`.github/workflows/deploy.yml`) runs the
+tests and publishes to `cimindia-platform`, using the repository secrets `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`. To deploy from this computer instead:
+
 ```powershell
 npm run deploy:cf
 ```
 
-A change to `schema.sql` is applied by hand (step 6 above). To have Cloudflare deploy from GitHub instead,
-connect the repository under **Workers & Pages → cimindia-platform → Settings → Builds** with build command
-`npm install --legacy-peer-deps && npm test && npm run site:build`, deploy command
-`npm run deploy --workspace=cim-api`, and variables `NODE_VERSION=24`, `SKIP_DEPENDENCY_INSTALL=1`.
+A change to `schema.sql` is applied by hand (step 6 above). The old Next.js app is on the `old-nextjs-app`
+branch; its Worker (`cimindia`) is not rebuilt by pushes to `main`.

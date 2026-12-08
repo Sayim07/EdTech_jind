@@ -1,7 +1,7 @@
 name: Deploy to Cloudflare
 
 # Every push to main is tested, then published to the cimindia-platform Worker.
-# The old app's Worker (cimindia) is not touched: its code is on the old-nextjs-app branch.
+# This is the only Worker. The first (Next.js) app's code is kept on the old-nextjs-app branch.
 on:
   push:
     branches: [main]

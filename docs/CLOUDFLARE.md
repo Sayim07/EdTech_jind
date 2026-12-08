@@ -14,8 +14,8 @@ One Worker serves both websites and the API on one address.
 Run these inside `packages/cim-api`. If your login has more than one account, set
 `$env:CLOUDFLARE_ACCOUNT_ID` to the right account id first.
 
-The new site deploys as the Worker `cimindia-platform`, so the current live app (`cimindia`) keeps running
-until you decide to switch.
+The site deploys as the Worker `cimindia-platform`.
+
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create cimindia` and paste the id into `wrangler.toml` under `env.production`.
@@ -96,5 +96,5 @@ tests and publishes to `cimindia-platform`, using the repository secrets `CLOUDF
 npm run deploy:cf
 ```
 
-A change to `schema.sql` is applied by hand (step 6 above). The old Next.js app is on the `old-nextjs-app`
-branch; its Worker (`cimindia`) is not rebuilt by pushes to `main`.
+A change to `schema.sql` is applied by hand (step 6 above). The first (Next.js) app's code is kept on the
+`old-nextjs-app` branch; its Worker has been deleted.

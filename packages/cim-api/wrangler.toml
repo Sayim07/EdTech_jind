@@ -1,4 +1,4 @@
-# Not "cimindia": that Worker is the current live app. Rename only when you mean to replace it.
+# The live site. The Android app opens this address, so do not rename it.
 name = "cimindia-platform"
 main = "src/index.js"
 compatibility_date = "2026-06-01"

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/ui.dart';
 import 'explore.dart';
+import 'lesson.dart' show DocumentPage;
 import 'progress.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -196,10 +197,7 @@ class PapersScreen extends StatelessWidget {
                 leading: const Icon(Icons.picture_as_pdf_outlined, color: primary),
                 title: '${p['title']}',
                 subtitle: '${p['year']} · ${p['exam']}',
-                onTap: () => attempt(context, () async {
-                  final url = await api.fileUrl('${p['filePath']}');
-                  if (context.mounted) await openLink(context, url);
-                }),
+                onTap: () => open(context, DocumentPage(path: '${p['filePath']}', title: '${p['title']}')),
               ),
           ]),
         ),

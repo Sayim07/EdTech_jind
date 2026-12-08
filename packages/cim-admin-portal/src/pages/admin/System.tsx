@@ -49,7 +49,7 @@ export default function System() {
     ? [
         ['Questions', data.questions.toLocaleString('en-IN')],
         ['Question search', data.search === 'meaning' ? 'By meaning (Vectorize)' : 'By matching words'],
-        ['Email (EmailJS)', data.mail ? 'Set up' : 'Not set up'],
+        ['Email (Resend)', data.mail ? 'Set up' : 'Not set up'],
         ['Online payments (Razorpay)', data.payments ? 'Set up' : 'Not set up'],
       ]
     : [];

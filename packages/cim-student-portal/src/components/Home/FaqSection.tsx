@@ -30,16 +30,16 @@ const faqs = [
     a: 'Single-answer and multiple-answer multiple choice, numerical answers, text answers and matching (table) questions.',
   },
   {
-    q: 'What is a proctored test series?',
-    a: 'A set of timed MCQ tests taken in exam conditions. Before a proctored test you take a selfie and a photo of your ID card. The test runs in full screen, switching tabs is recorded, and a teacher reviews each attempt. Marking, including negative marks, and the timer are handled on our server.',
+    q: 'What is a proctored test?',
+    a: 'A timed exam inside a course, taken in exam conditions. Before a proctored test you take a selfie and a photo of your ID card. The test runs in full screen, switching tabs is recorded, and a teacher reviews each attempt. Marking, including negative marks, and the timer are handled on our server.',
   },
   {
     q: 'What do I get after a test?',
     a: 'Your score, rank and percentile among everyone who took it, a chapter-wise breakdown, and every question with the right answer and a hint.',
   },
   {
-    q: 'Can I buy a course, a test series or a bundle?',
-    a: 'Yes. Some courses and test series are free to join. Paid ones and bundles are bought at checkout, and everything you join or buy appears in My library.',
+    q: 'Can I buy just one module of a course?',
+    a: 'Where a module shows a price, you can buy it on its own, or buy the full course. Everything you join or buy appears in My library.',
   },
   {
     q: 'How do I ask a doubt or contact the team?',

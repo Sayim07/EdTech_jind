@@ -11,6 +11,7 @@ import { Card, NativeSelect, PageHeader } from '@/components/ui/kit';
 import { useAuthStore } from '@/store/auth';
 import { panelPath } from '@/lib/panel';
 import AddStudentDialog, { CopyLink } from './AddStudentDialog';
+import StudentCertificates from './StudentCertificates';
 
 const fail = (e: unknown) => toast.error(e instanceof Error ? e.message : 'That did not work');
 
@@ -37,7 +38,6 @@ export function StudentDetail() {
   const { studentId = '' } = useParams();
   const me = useAuthStore((s) => s.user);
   const [adding, setAdding] = useState(false);
-  const [courseId, setCourseId] = useState('');
 
   const person = useQuery({
     queryKey: ['admin', 'person', studentId],
@@ -53,11 +53,6 @@ export function StudentDetail() {
   });
 
   const link = useMutation({ mutationFn: () => rpc<{ link: string }>('passwordLink', { userId: studentId }), onError: fail });
-  const certify = useMutation({
-    mutationFn: () => rpc('issueCertificate', { userId: studentId, courseId }),
-    onSuccess: () => toast.success('Certificate issued'),
-    onError: fail,
-  });
 
   return (
     <div className="space-y-4">
@@ -83,16 +78,7 @@ export function StudentDetail() {
       <StudentReport studentId={studentId} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <h3 className="mb-3 font-bold">Issue a certificate</h3>
-          <div className="flex gap-2">
-            <NativeSelect aria-label="Course" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
-              <option value="">Choose a course…</option>
-              {courses.data?.map((c) => <option key={c.courseId} value={c.courseId}>{c.courseTitle || c.courseId}</option>)}
-            </NativeSelect>
-            <Button className="h-11" disabled={!courseId} loading={certify.isPending} onClick={() => certify.mutate()}>Issue</Button>
-          </div>
-        </Card>
+        <StudentCertificates studentId={studentId} courses={courses.data ?? []} />
         <Card>
           <h3 className="mb-3 font-bold">Invoices</h3>
           {!orders.data?.length && <p className="text-sm text-muted-foreground">No orders. Students added without billing have none.</p>}

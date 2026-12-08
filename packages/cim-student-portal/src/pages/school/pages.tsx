@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import SecurePdfViewer from '@/components/Course/SecurePdfViewer';
 import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { FileText, Trophy } from 'lucide-react';
@@ -5,7 +7,7 @@ import { toast } from 'sonner';
 import { Button, CimLoader, cn } from 'cim-atoms';
 import { ChatScreen } from 'cim-atoms/connected/chat';
 import { InvoiceView, StudentReport, Timetable } from 'cim-atoms/connected/school';
-import { collection, db, getDocs, getDownloadURL, query, ref, rpc, storage, where } from 'cim-cloud';
+import { collection, db, getDocs, query, rpc, where } from 'cim-cloud';
 import { useAuthStore } from '@/store/auth';
 
 const Title = ({ children, text }: { children: string; text?: string }) => (
@@ -123,24 +125,23 @@ export function Papers() {
         .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title)),
   });
 
-  const open = async (paper: Paper) => {
-    // The window is opened first, otherwise the browser blocks it as a pop-up
-    const tab = window.open('', '_blank');
-    try {
-      const url = await getDownloadURL(ref(storage, paper.filePath));
-      if (tab) tab.location.href = url;
-      else window.location.assign(url);
-    } catch (e) {
-      tab?.close();
-      toast.error(e instanceof Error ? e.message : 'Could not open the paper');
-    }
-  };
+  const [reading, setReading] = useState<Paper | null>(null);
+  const watermark = useAuthStore((x) => x.user?.email ?? '');
 
   const exams = [...new Set((data ?? []).map((p) => p.exam))].sort();
 
   return (
     <div className="mx-auto max-w-3xl py-6">
       <Title text="Question papers from earlier years.">Previous-year papers</Title>
+      {reading && (
+        <section className="mb-6 rounded-xl border border-border bg-card p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="font-bold">{reading.title}</h2>
+            <Button variant="outline" className="h-9" onClick={() => setReading(null)}>Close</Button>
+          </div>
+          <SecurePdfViewer key={reading.id} path={reading.filePath} watermark={watermark} />
+        </section>
+      )}
       {isLoading && <CimLoader />}
       {error && <p role="alert" className="text-sm text-destructive">{error.message}</p>}
       {data?.length === 0 && <p className="rounded-lg border border-dashed border-border p-10 text-center text-sm text-muted-foreground">No papers have been added yet.</p>}
@@ -155,7 +156,7 @@ export function Papers() {
                   <p className="truncate font-semibold">{p.title}</p>
                   <p className="text-sm text-muted-foreground">{p.year}{p.subject ? ` · ${p.subject}` : ''}</p>
                 </div>
-                <Button variant="outline" className="h-10" onClick={() => open(p)}>Open</Button>
+                <Button variant="outline" className="h-10" onClick={() => setReading(p)}>Read</Button>
               </li>
             ))}
           </ul>

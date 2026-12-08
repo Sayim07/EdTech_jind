@@ -29,8 +29,8 @@ function Subjects() {
           <Button size="lg">Questions for Review</Button>
         </Link>
 
-        {hasSection(panelOf(window.location.pathname), panelPath('/messages')) && (
-          <Link to={panelPath('/messages')}>
+        {hasSection(panelOf(window.location.pathname), panelPath('/feedbacks')) && (
+          <Link to={panelPath('/feedbacks')}>
             <Button size="lg">Show feedbacks</Button>
           </Link>
         )}

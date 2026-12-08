@@ -93,7 +93,7 @@ export interface OrderStart {
 }
 
 export const previewPrice = (kind: string, refId: string, couponCode?: string) =>
-  call<{ subtotal: number; discount: number; amount: number; couponCode?: string; title: string }>('previewPrice', { kind, refId, couponCode });
+  call<{ subtotal: number; credit: number; discount: number; amount: number; couponCode?: string; title: string }>('previewPrice', { kind, refId, couponCode });
 
 export const createOrder = (kind: string, refId: string, couponCode?: string) =>
   call<OrderStart>('createOrder', { kind, refId, couponCode });

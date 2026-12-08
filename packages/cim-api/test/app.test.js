@@ -104,7 +104,10 @@ test('courses: free joining, locked content and files, assignments', async () =>
   assert.equal((await app.call('GET', '/files/courses/free/l1/a.pdf', { token: student.token })).body, '%PDF');
   assert.equal((await app.call('GET', '/files/courses/free/l1/a.pdf', { token: other.token })).status, 403);
 
-  const link = (await app.call('POST', '/files-url', { token: student.token, json: { path: 'courses/free/l1/a.pdf' } })).body.url;
+  // A student gets no link to a document; staff still do
+  const asked = { path: 'courses/free/l1/a.pdf' };
+  assert.equal((await app.call('POST', '/files-url', { token: student.token, json: asked })).status, 403);
+  const link = (await app.call('POST', '/files-url', { token: admin.token, json: asked })).body.url;
   const signed = link.slice(link.indexOf('/api') + 4);
   assert.equal((await app.call('GET', signed)).status, 200);
   assert.equal((await app.call('GET', signed.replace('a.pdf', 'b.pdf'))).status, 403);

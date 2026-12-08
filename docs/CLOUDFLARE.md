@@ -67,21 +67,21 @@ Add each with `npx wrangler secret put NAME --env production`, then paste the va
 |---|---|
 | `SITE_URL` | Your address, for links in emails, e.g. `https://cimindia-platform.<name>.workers.dev` |
 | `ADMIN_EMAIL` | Receives website contact messages |
-| `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY` | Email |
+| `RESEND_API_KEY`, `MAIL_FROM` | Email |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Online payments (start with test keys) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Browser notifications; make them with `node scripts/vapid.mjs` |
 | `PHOTO_DAYS` | Optional: how long proctoring photos are kept |
 
 Until these are set, the site works but sends no email, takes no online payment and sends no browser notification.
 
-**EmailJS:** the template must use `{{to_email}}`, `{{subject}}`, `{{to_name}}`, `{{message}}` and `{{link}}`, and
-"Allow API requests from non-browser applications" must be on.
+**Resend:** verify your domain at resend.com (add the DNS records it shows), then set the API key and a
+from address on that domain.
 
 **Razorpay webhook:** point it at `https://<your address>/api/razorpay/webhook` with the same webhook secret.
 
 ## Changing keys from the website
 
-An admin can enter the EmailJS and Razorpay keys, the website-messages email and the site address under
+An admin can enter the Resend and Razorpay keys, the website-messages email and the site address under
 **Admin → Settings → Keys and connections**, and send a test email there. A value saved on that page wins
 over the Cloudflare secret of the same name. Saved values are kept in the database; secret ones are never
 shown again.

@@ -1,5 +1,5 @@
 import { createElement, lazy } from 'react';
-import { Navigate, createBrowserRouter } from 'react-router';
+import { Navigate, createBrowserRouter, redirect } from 'react-router';
 import { RouteErrorBoundary } from 'cim-atoms';
 
 import RootLayout from './layouts/RootLayout';
@@ -119,7 +119,7 @@ const routes = createBrowserRouter([
       { path: 'verify-email', Component: VerifyEmail },
       { path: 'explore', Component: Explore },
       { path: 'courses', Component: Explore },
-      { path: 'test-series', Component: Explore },
+      { path: 'test-series', loader: () => redirect('/courses') },
       { path: 'bundles', Component: Explore },
       { path: 'test-series/:seriesId', Component: SeriesDetail },
       { path: 'bundles/:bundleId', Component: BundleDetail },

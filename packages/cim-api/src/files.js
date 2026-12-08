@@ -1,13 +1,15 @@
 // Uploaded files. Stored in Workers KV (free, no card needed), or in R2 if a BUCKET is bound.
 import { HttpError, body, hmac, randomHex, sameString } from './http.js';
 import { can, isAdmin, isTeacher } from './roles.js';
-import { hasCourse, manages } from './access.js';
+import { active, hasLesson, manages } from './access.js';
 import { getDoc } from './store.js';
 
 const MB = 1024 * 1024;
 const IMAGE = /^image\/(png|jpeg|gif|webp)$/;
 const AUDIO = /^audio\/(mpeg|mp4|x-m4a|m4a|aac|ogg|wav|webm)$/;
 const LINK_SECONDS = 60 * 60;
+// What a player or picture tag has to load by address
+const STREAMED = /\.(mp3|m4a|aac|ogg|wav|webm|png|jpe?g|gif|webp)$/i;
 const MAX_PHOTOS = 40; // a four-hour test, with spares for resumed sessions
 
 const photoStore = (env) => ({
@@ -89,7 +91,12 @@ async function mayRead(app, parts) {
     return root === 'courses';
   }
   if (root === 'submissions') return owner === user.id;
-  if (root === 'courses') return (await hasCourse(env, user.id, owner)) || isPreview(env, parts);
+  // courses/{courseId}/{lessonId}/name needs that lesson's module; any other course file needs the whole course
+  if (root === 'courses') {
+    if (parts.length > 3) return (await hasLesson(env, user.id, owner, parts[2])) || isPreview(env, parts);
+    const grant = await getDoc(env, `enrollments/${user.id}_${owner}`);
+    return active(grant) && !grant.modules;
+  }
   return false;
 }
 
@@ -143,6 +150,10 @@ export async function fileLink(app, request) {
   const base = `${new URL(request.url).origin}/api/files/${parts.map(encodeURIComponent).join('/')}`;
   if (isPublic(parts)) return { url: base };
   if (!(await mayRead(app, parts))) throw new HttpError(403, 'You cannot open this file.');
+  // Course documents are read inside the site and the apps, with the login. No link that can be saved or passed on.
+  if ((parts[0] === 'courses' || parts[0] === 'papers') && !STREAMED.test(path) && !isTeacher(app.user)) {
+    throw new HttpError(403, 'This file can only be read here, not downloaded.');
+  }
   const expires = Math.floor(Date.now() / 1000) + LINK_SECONDS;
   return { url: `${base}?expires=${expires}&signature=${await hmac(await signingSecret(app.env), `${path}\n${expires}`)}` };
 }
@@ -181,8 +192,10 @@ export async function handleFile(app, request, url) {
   if (!file) throw new HttpError(404, 'File not found.');
   const type = file.type || 'application/octet-stream';
   const viewable = IMAGE.test(type) || AUDIO.test(type) || type === 'application/pdf';
+  // The Android app, put up by the institute itself
+  const isApk = parts[0] === 'site' && path.endsWith('.apk');
   const headers = {
-    'Content-Type': viewable ? type : 'application/octet-stream',
+    'Content-Type': viewable ? type : isApk ? 'application/vnd.android.package-archive' : 'application/octet-stream',
     'X-Content-Type-Options': 'nosniff',
     // Anything that is not a picture or PDF is downloaded, never run as a page of this site
     'Content-Disposition': `${viewable ? 'inline' : 'attachment'}; filename="${parts.at(-1).replace(/[^\w.-]+/g, '_')}"`,

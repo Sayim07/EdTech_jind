@@ -3,7 +3,7 @@
 import { HttpError, randomHex, sha256 } from '../http.js';
 import { deepMerge, getDoc, newId, putStatement, queryDocs, setDoc, updateDoc } from '../store.js';
 import { isAdmin } from '../roles.js';
-import { auditStatement, nextInvoiceNo, noticeStatement, siteSettings } from '../access.js';
+import { active, auditStatement, nextInvoiceNo, noticeStatement, siteSettings } from '../access.js';
 import { sendMail, siteLink } from '../mail.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -36,7 +36,38 @@ export async function grantStatements(env, person, items, { source, orderId = nu
     } else flat.push(item);
   }
   const statements = [];
-  for (const { kind, refId, bundleId } of flat.slice(0, 15)) {
+  // Several modules of one course in a single order are written once
+  const modules = new Map();
+  for (const item of flat.filter((i) => i.kind === 'module')) {
+    const [courseId, sectionId] = item.refId.split(':');
+    modules.set(courseId, [...(modules.get(courseId) || []), sectionId]);
+  }
+  for (const [courseId, bought] of modules) {
+    const course = await getDoc(env, `courses/${courseId}`);
+    if (!course) continue;
+    const path = `enrollments/${person.id}_${courseId}`;
+    const before = await getDoc(env, path);
+    // Someone who already has the whole course keeps it
+    if (active(before) && !before.modules) continue;
+    const kept = active(before) ? before : null;
+    statements.push(
+      putStatement(env, path, {
+        userId: person.id,
+        userName: person.name || null,
+        userEmail: person.email,
+        courseId,
+        courseTitle: course.title,
+        source,
+        orderId,
+        modules: [...new Set([...(kept?.modules || []), ...bought])],
+        // Which order paid for each module, so a refund takes back only that one
+        moduleOrders: { ...(kept?.moduleOrders || {}), ...Object.fromEntries(bought.map((id) => [id, orderId])) },
+        expiresAt: course.validityDays ? now + course.validityDays * DAY : null,
+        createdAt: kept?.createdAt || now,
+      }),
+    );
+  }
+  for (const { kind, refId, bundleId } of flat.filter((i) => i.kind !== 'module').slice(0, 15)) {
     const course = kind === 'course';
     const product = await getDoc(env, `${COLLECTION[kind]}/${refId}`);
     if (!product) continue;
@@ -52,6 +83,8 @@ export async function grantStatements(env, person, items, { source, orderId = nu
       ...(bundleId ? { bundleId } : {}),
       expiresAt: product.validityDays ? now + product.validityDays * DAY : null,
       createdAt: now,
+      // The whole course: any earlier module limit goes
+      ...(course ? { modules: null } : {}),
     };
     statements.push(putStatement(env, path, deepMerge(await getDoc(env, path), record)));
   }
@@ -170,6 +203,14 @@ export async function refundOrder(app, { orderId, reason, keepAccess }) {
   const order = await getDoc(env, `orders/${orderId}`);
   if (!order || order.status !== 'paid') throw new HttpError(400, 'Only a paid order can be refunded.', 'failed-precondition');
 
+  // Money that was taken off a full-course price cannot also be given back
+  const { results: usedBy } = await env.DB.prepare(
+    "SELECT 1 FROM docs, json_each(docs.data, '$.creditOrders') AS used WHERE collection = 'orders' AND json_extract(docs.data, '$.status') = 'paid' AND used.value = ? LIMIT 1",
+  )
+    .bind(orderId)
+    .all();
+  if (usedBy.length) throw new HttpError(400, 'This payment was taken off the full course price. Refund the full course order first.', 'failed-precondition');
+
   if (order.gateway === 'razorpay') {
     if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) throw new HttpError(400, 'Razorpay keys are not set up.', 'failed-precondition');
     const res = await fetch(`https://api.razorpay.com/v1/payments/${order.paymentId}/refund`, {
@@ -189,8 +230,30 @@ export async function refundOrder(app, { orderId, reason, keepAccess }) {
     noticeStatement(env, order.userId, 'Refund recorded', `Rs ${order.amount}`, '/student/library'),
   ];
   if (!keepAccess) {
+    // Modules are taken back one by one; other modules stay
+    const { results: partly } = await env.DB.prepare(
+      "SELECT id, data FROM docs WHERE collection = 'enrollments' AND json_extract(data, '$.userId') = ? AND json_extract(data, '$.moduleOrders') IS NOT NULL",
+    )
+      .bind(order.userId)
+      .all();
+    for (const row of partly) {
+      const grant = JSON.parse(row.data);
+      const left = Object.fromEntries(Object.entries(grant.moduleOrders).filter(([, paidBy]) => paidBy !== orderId));
+      const wholeRefunded = !grant.modules && grant.orderId === orderId;
+      if (Object.keys(left).length === Object.keys(grant.moduleOrders).length && !wholeRefunded) continue;
+      const path = `enrollments/${row.id}`;
+      if (Object.keys(left).length) {
+        // A refunded full course falls back to the modules that were paid for before it
+        const modules = grant.modules || wholeRefunded ? Object.keys(left) : null;
+        statements.push(putStatement(env, path, { ...grant, moduleOrders: left, modules, orderId: Object.values(left)[0] }));
+      } else if (grant.modules || wholeRefunded) {
+        statements.push(env.DB.prepare("DELETE FROM docs WHERE collection = 'enrollments' AND id = ?").bind(row.id));
+      } else {
+        statements.push(putStatement(env, path, { ...grant, moduleOrders: left }));
+      }
+    }
     statements.push(
-      env.DB.prepare("DELETE FROM docs WHERE collection IN ('enrollments', 'seriesAccess') AND json_extract(data, '$.userId') = ? AND json_extract(data, '$.orderId') = ?").bind(
+      env.DB.prepare("DELETE FROM docs WHERE collection IN ('enrollments', 'seriesAccess') AND json_extract(data, '$.userId') = ? AND json_extract(data, '$.orderId') = ? AND json_extract(data, '$.moduleOrders') IS NULL").bind(
         order.userId,
         orderId,
       ),

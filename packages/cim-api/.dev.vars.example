@@ -2,12 +2,9 @@
 #   npx wrangler secret put NAME --env production
 # Never commit real values.
 
-# EmailJS (https://dashboard.emailjs.com). In Account > Security turn on
-# "Allow EmailJS API for non-browser applications".
-EMAILJS_SERVICE_ID=
-EMAILJS_TEMPLATE_ID=
-EMAILJS_PUBLIC_KEY=
-EMAILJS_PRIVATE_KEY=
+# Resend (https://resend.com). MAIL_FROM is an address on a verified domain.
+RESEND_API_KEY=
+MAIL_FROM=
 # Where contact-form messages are sent
 ADMIN_EMAIL=
 # Public address of the site, used in links inside emails, e.g. https://cimindia.<you>.workers.dev

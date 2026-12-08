@@ -279,7 +279,7 @@ export async function endSession(app, request) {
   return { ok: true };
 }
 
-const PERSONAL = ['results', 'progress', 'submissions', 'testAttempts', 'enrollments', 'seriesAccess', 'notes', 'batchMembers', 'reviews', 'certificates', 'fees'];
+const PERSONAL = ['results', 'progress', 'submissions', 'testAttempts', 'enrollments', 'seriesAccess', 'notes', 'batchMembers', 'reviews', 'certificates', 'certificateDue', 'fees'];
 
 /** "Delete my account". Paid invoices are kept, because accounting law needs them. */
 export async function deleteAccount(app, request) {

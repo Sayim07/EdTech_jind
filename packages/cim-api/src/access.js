@@ -6,6 +6,18 @@ import { isAdmin, isTeacher } from './roles.js';
 export const active = (grant) => Boolean(grant) && (!grant.expiresAt || grant.expiresAt > Date.now());
 
 export const hasCourse = async (env, uid, courseId) => active(await getDoc(env, `enrollments/${uid}_${courseId}`));
+// A course can be bought whole or module by module (a module is a section of the course). An enrollment
+// with a `modules` list opens only those; without one it opens everything.
+export const opens = (grant, sectionId) => active(grant) && (!grant.modules || grant.modules.includes(sectionId));
+
+export async function hasLesson(env, uid, courseId, lessonId) {
+  const grant = await getDoc(env, `enrollments/${uid}_${courseId}`);
+  if (!active(grant)) return false;
+  if (!grant.modules) return true;
+  const lesson = await getDoc(env, `courses/${courseId}/lessons/${lessonId}`);
+  return Boolean(lesson) && grant.modules.includes(lesson.sectionId);
+}
+
 export const hasSeriesGrant = async (env, uid, seriesId) => active(await getDoc(env, `seriesAccess/${uid}_${seriesId}`));
 
 /** Faculty manage only courses and test series they own or were added to. Admins manage all. */

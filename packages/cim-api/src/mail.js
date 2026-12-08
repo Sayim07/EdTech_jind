@@ -1,14 +1,11 @@
-// Email notifications through EmailJS (https://www.emailjs.com), sent from the server so the
-// private key and password-reset links never pass through a visitor's browser.
+// Email through Resend (https://resend.com), sent from the server so the key and password-reset
+// links never pass through a visitor's browser.
 //
-// Make ONE template in EmailJS with these variables:
-//   To email: {{to_email}}    Subject: {{subject}}
-//   Body:     Hello {{to_name}}, {{message}} {{link}}
+// MAIL_FROM must be an address on a domain verified in Resend, for example noreply@cimindia.co.in.
 
-const ENDPOINT = 'https://api.emailjs.com/api/v1.0/email/send';
+const ENDPOINT = 'https://api.resend.com/emails';
 
-export const mailReady = (env) =>
-  Boolean(env.EMAILJS_SERVICE_ID && env.EMAILJS_TEMPLATE_ID && env.EMAILJS_PUBLIC_KEY && env.EMAILJS_PRIVATE_KEY);
+export const mailReady = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
 
 export const siteLink = (env, request, path) => `${env.SITE_URL || new URL(request?.url || 'http://localhost:8787').origin}${path}`;
 
@@ -17,21 +14,21 @@ export async function deliver(env, { to, name, subject, message, link }) {
   try {
     if (!mailReady(env)) {
       status = 'not set up';
-      // Only on a developer's own computer, so reset links can be tried without EmailJS
+      // Only on a developer's own computer, so reset links can be tried without sending anything
       if (env.DEV === 'true') console.log(`[mail] to ${to}: ${subject}\n${message}\n${link || ''}`);
     } else {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` },
         body: JSON.stringify({
-          service_id: env.EMAILJS_SERVICE_ID,
-          template_id: env.EMAILJS_TEMPLATE_ID,
-          user_id: env.EMAILJS_PUBLIC_KEY,
-          accessToken: env.EMAILJS_PRIVATE_KEY,
-          template_params: { to_email: to, to_name: name || 'there', subject, message, link: link || '' },
+          from: `CIM India <${env.MAIL_FROM}>`,
+          to: [to],
+          subject,
+          text: `Hello ${name || 'there'},\n\n${message}${link ? `\n\n${link}` : ''}\n\nCentral Institute of Management`,
+          ...(env.ADMIN_EMAIL ? { reply_to: env.ADMIN_EMAIL } : {}),
         }),
       });
-      if (!res.ok) status = `failed (${res.status}) ${(await res.text()).slice(0, 120)}`;
+      if (!res.ok) status = `failed (${res.status}) ${(await res.text()).slice(0, 160)}`;
     }
   } catch (err) {
     status = `failed ${String(err.message || err).slice(0, 120)}`;

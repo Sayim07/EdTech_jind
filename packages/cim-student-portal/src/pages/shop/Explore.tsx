@@ -3,16 +3,15 @@ import { useLocation } from 'react-router';
 import { Search } from 'lucide-react';
 import { Skeleton, cn } from 'cim-atoms';
 import { usePublishedCourses } from '@/hooks/courses';
-import { usePublishedBundles, usePublishedSeries } from '@/hooks/shop';
-import { ProductCard, bundleProduct, courseProduct, seriesProduct, type Product } from '@/components/Shop/ProductCard';
+import { usePublishedBundles } from '@/hooks/shop';
+import { ProductCard, bundleProduct, courseProduct, type Product } from '@/components/Shop/ProductCard';
 
-type Tab = 'all' | 'course' | 'series' | 'bundle';
+type Tab = 'all' | 'course' | 'bundle';
 type Price = 'all' | 'free' | 'paid';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'all', label: 'Everything' },
   { id: 'course', label: 'Courses' },
-  { id: 'series', label: 'Test series' },
   { id: 'bundle', label: 'Bundles' },
 ];
 
@@ -23,7 +22,6 @@ const PRICES: { id: Price; label: string }[] = [
 ];
 
 function tabFromPath(pathname: string): Tab {
-  if (pathname.startsWith('/test-series')) return 'series';
   if (pathname.startsWith('/bundles')) return 'bundle';
   if (pathname.startsWith('/courses')) return 'course';
   return 'all';
@@ -46,19 +44,17 @@ export default function Explore() {
   const [search, setSearch] = useState('');
 
   const courses = usePublishedCourses();
-  const series = usePublishedSeries();
   const bundles = usePublishedBundles();
-  const loading = courses.isLoading || series.isLoading || bundles.isLoading;
-  const failed = courses.isError || series.isError || bundles.isError;
+  const loading = courses.isLoading || bundles.isLoading;
+  const failed = courses.isError || bundles.isError;
 
   const all: Product[] = useMemo(
     () =>
       [
         ...(courses.data ?? []).map(courseProduct),
-        ...(series.data ?? []).map(seriesProduct),
         ...(bundles.data ?? []).map(bundleProduct),
       ].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)),
-    [courses.data, series.data, bundles.data],
+    [courses.data, bundles.data],
   );
 
   const categories = useMemo(() => ['All', ...Array.from(new Set(all.map((p) => p.category)))], [all]);
@@ -79,7 +75,7 @@ export default function Explore() {
   return (
     <div className="py-6 sm:py-8">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Explore</h1>
-      <p className="mt-1 text-muted-foreground">Free and paid courses, proctored test series and bundles that save you money.</p>
+      <p className="mt-1 text-muted-foreground">Diploma and short courses. Buy a full course or one module at a time.</p>
 
       <div className="mt-6 flex gap-2 overflow-x-auto" role="tablist" aria-label="Type">
         {TABS.map((t) => (

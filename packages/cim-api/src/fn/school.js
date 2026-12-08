@@ -3,7 +3,7 @@
 import { HttpError, rateLimit, randomHex } from '../http.js';
 import { getDoc, getMany, putStatement, queryDocs } from '../store.js';
 import { can, isTeacher } from '../roles.js';
-import { active, auditStatement, noticeStatement } from '../access.js';
+import { opens, active, auditStatement, manages, noticeStatement } from '../access.js';
 import { sendMail, siteLink } from '../mail.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -14,6 +14,13 @@ const needArea = (app, area) => {
   if (!can(need(app), area)) throw new HttpError(403, 'Your account does not have this area switched on.');
   return app.user;
 };
+/** Certificates belong to a course, so a teacher handles them only for their own. */
+async function needOwnCourse(app, courseId) {
+  const user = needArea(app, 'courses');
+  const course = await getDoc(app.env, `courses/${courseId}`);
+  if (course && !manages(user, course)) throw new HttpError(403, 'This is another teacher’s course.');
+  return user;
+}
 const need = (app) => {
   if (!app.user) throw new HttpError(401, 'Please log in.');
   return app.user;
@@ -217,45 +224,138 @@ export async function leaderboard(app) {
 }
 
 // ------------------------------------------------------------ certificates
+//
+// A course gives a certificate for each of its modules and one for the whole course. The course says
+// who issues them: "auto" (the moment the work is done) or "manual" (the institute presses the button).
+// Work is done when every lesson is marked complete and every assignment has been checked.
 
-async function makeCertificate(app, { userId, userName, courseId, courseTitle }) {
+async function makeCertificate(app, { userId, userName, course, courseId, section }) {
   const { env } = app;
-  const existing = await queryDocs(env, 'certificates', { where: [['userId', '==', userId], ['courseId', '==', courseId]], limit: 1 });
-  if (existing.length) return { code: existing[0].id };
+  const sectionId = section?.id || null;
+  const mine = await queryDocs(env, 'certificates', { where: [['userId', '==', userId], ['courseId', '==', courseId]], limit: 40 });
+  const existing = mine.find((c) => (c.data.sectionId || null) === sectionId);
+  if (existing) return { code: existing.id };
   const code = `CIM-${randomHex(5).toUpperCase()}`;
+  const courseTitle = section ? `${course.title}: ${section.title}` : course.title;
   await env.DB.batch([
-    putStatement(env, `certificates/${code}`, { userId, userName, courseId, courseTitle, issuedAt: Date.now() }),
+    putStatement(env, `certificates/${code}`, { userId, userName, courseId, courseTitle, sectionId, issuedAt: Date.now() }),
+    env.DB.prepare("DELETE FROM docs WHERE collection = 'certificateDue' AND id = ?").bind(`${userId}_${courseId}_${sectionId || 'course'}`),
     noticeStatement(env, userId, 'Certificate ready', courseTitle, `/verify/${code}`),
   ]);
   return { code };
 }
 
-/** A student asks for the certificate once every lesson is done. */
-export async function claimCertificate(app, { courseId }) {
-  const user = need(app);
-  const { env } = app;
-  const [course, grant, progress] = await Promise.all([
-    getDoc(env, `courses/${courseId}`),
-    getDoc(env, `enrollments/${user.id}_${courseId}`),
-    getDoc(env, `progress/${user.id}_${courseId}`),
+/** Where one student stands in every module of a course, and in the course as a whole. */
+async function standing(env, userId, courseId) {
+  const course = await getDoc(env, `courses/${courseId}`);
+  if (!course) throw new HttpError(404, 'Course not found.');
+  const [grant, progress, sections, lessons, checked, issued] = await Promise.all([
+    getDoc(env, `enrollments/${userId}_${courseId}`),
+    getDoc(env, `progress/${userId}_${courseId}`),
+    queryDocs(env, `courses/${courseId}/sections`, { limit: 100 }),
+    queryDocs(env, `courses/${courseId}/lessons`, { limit: 500 }),
+    queryDocs(env, 'submissions', { where: [['userId', '==', userId], ['courseId', '==', courseId], ['status', '==', 'graded']], limit: 200 }),
+    queryDocs(env, 'certificates', { where: [['userId', '==', userId], ['courseId', '==', courseId]], limit: 40 }),
   ]);
-  if (!course || !grant) throw new HttpError(404, 'You are not in this course.');
-  const lessons = await env.DB.prepare('SELECT id FROM docs WHERE collection = ?').bind(`courses/${courseId}/lessons`).all();
-  const left = lessons.results.filter((l) => !progress?.completed?.[l.id]).length;
-  if (!lessons.results.length || left) throw new HttpError(400, `Finish the remaining ${left} lesson(s) first.`, 'failed-precondition');
-  return makeCertificate(app, { userId: user.id, userName: user.name || user.email, courseId, courseTitle: course.title });
+  const graded = new Set(checked.map((c) => c.data.lessonId));
+  const codeOf = (sectionId) => issued.find((c) => (c.data.sectionId || null) === sectionId)?.id || null;
+  const modules = sections
+    .sort((a, b) => (a.data.order || 0) - (b.data.order || 0))
+    .map((s) => {
+      const own = lessons.filter((l) => l.data.sectionId === s.id);
+      const done = own.filter((l) => progress?.completed?.[l.id]).length;
+      const unchecked = own.filter((l) => l.data.type === 'assignment' && !graded.has(l.id)).length;
+      return {
+        sectionId: s.id,
+        title: s.data.title,
+        total: own.length,
+        done,
+        unchecked,
+        ready: own.length > 0 && opens(grant, s.id) && done === own.length && unchecked === 0,
+        code: codeOf(s.id),
+      };
+    });
+  // Counted lesson by lesson, so one that sits outside every module still counts
+  const everything = lessons.every((l) => opens(grant, l.data.sectionId) && progress?.completed?.[l.id] && (l.data.type !== 'assignment' || graded.has(l.id)));
+  return {
+    course,
+    mode: course.certificateMode === 'manual' ? 'manual' : 'auto',
+    modules,
+    whole: { ready: Boolean(grant) && lessons.length > 0 && everything, code: codeOf(null) },
+  };
 }
 
-export async function issueCertificate(app, { userId, courseId }) {
-  const staff = needArea(app, 'courses');
-  const [course, student] = await Promise.all([
+/** Called when a student's work changes: issues what is earned, or tells the institute it is waiting. */
+export async function settleCertificates(app, userId, courseId) {
+  const { env } = app;
+  const at = await standing(env, userId, courseId);
+  const earned = [
+    ...at.modules.filter((m) => m.ready && !m.code).map((m) => ({ id: m.sectionId, title: m.title })),
+    ...(at.whole.ready && !at.whole.code ? [null] : []),
+  ];
+  if (!earned.length) return;
+  const student = await env.DB.prepare('SELECT name, email FROM users WHERE id = ?').bind(userId).first();
+  if (!student) return;
+  const userName = student.name || student.email;
+  for (const section of earned) {
+    if (at.mode === 'auto') {
+      await makeCertificate(app, { userId, userName, course: at.course, courseId, section });
+      continue;
+    }
+    const title = section ? `${at.course.title}: ${section.title}` : at.course.title;
+    const added = await env.DB.prepare("INSERT OR IGNORE INTO docs (collection, id, data, updated_at) VALUES ('certificateDue', ?, ?, ?)")
+      .bind(`${userId}_${courseId}_${section?.id || 'course'}`, JSON.stringify({ userId, userName, courseId, sectionId: section?.id || null, title, at: Date.now() }), Date.now())
+      .run();
+    if (!added.meta.changes) continue;
+    const { results: admins } = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 10").all();
+    if (admins.length) await env.DB.batch(admins.map((a) => noticeStatement(env, a.id, 'Certificate waiting for you', `${userName}: ${title}`, `/admin/students/${userId}`)));
+  }
+}
+
+/** A student asks about their own certificates; staff may ask about anyone. */
+export async function certificateStatus(app, { courseId, userId }) {
+  const user = need(app);
+  const who = userId && userId !== user.id ? (await needOwnCourse(app, courseId), userId) : user.id;
+  const { course, ...at } = await standing(app.env, who, String(courseId || '-'));
+  return { ...at, courseTitle: course.title };
+}
+
+/** For a course that issues by itself: the student asks for one that is earned but not yet there. */
+export async function claimCertificate(app, { courseId, sectionId }) {
+  const user = need(app);
+  const at = await standing(app.env, user.id, String(courseId || '-'));
+  const section = sectionId ? at.modules.find((m) => m.sectionId === sectionId) : null;
+  const part = sectionId ? section : at.whole;
+  if (!part) throw new HttpError(404, 'Module not found.');
+  if (part.code) return { code: part.code };
+  if (at.mode === 'manual') throw new HttpError(400, 'The institute issues certificates for this course. Yours will appear here once it is issued.', 'failed-precondition');
+  if (!part.ready) throw new HttpError(400, 'Finish every lesson, and have your assignments checked, first.', 'failed-precondition');
+  return makeCertificate(app, {
+    userId: user.id, userName: user.name || user.email, course: at.course, courseId, section: section && { id: section.sectionId, title: section.title },
+  });
+}
+
+/** The institute issues one itself: a module's, or without sectionId the whole course's. */
+export async function issueCertificate(app, { userId, courseId, sectionId }) {
+  const staff = await needOwnCourse(app, courseId);
+  const [course, student, section] = await Promise.all([
     getDoc(app.env, `courses/${courseId}`),
     app.env.DB.prepare('SELECT id, name, email FROM users WHERE id = ?').bind(userId).first(),
+    sectionId ? getDoc(app.env, `courses/${courseId}/sections/${sectionId}`) : null,
   ]);
-  if (!course || !student) throw new HttpError(404, 'Student or course not found.');
-  const out = await makeCertificate(app, { userId, userName: student.name || student.email, courseId, courseTitle: course.title });
+  if (!course || !student || (sectionId && !section)) throw new HttpError(404, 'Student, course or module not found.');
+  const out = await makeCertificate(app, {
+    userId, userName: student.name || student.email, course, courseId, section: section && { ...section, id: sectionId },
+  });
   await auditStatement(app.env, staff, 'certificate issued', out.code).run();
   return out;
+}
+
+/** Students of a course who have finished something and are waiting for the institute. */
+export async function certificatesDue(app, { courseId }) {
+  await needOwnCourse(app, courseId);
+  const waiting = await queryDocs(app.env, 'certificateDue', { where: [['courseId', '==', String(courseId || '-')]], limit: 200 });
+  return { waiting: waiting.map((w) => w.data).sort((a, b) => a.at - b.at) };
 }
 
 /** Public: is this certificate real? */
@@ -334,6 +434,8 @@ export async function addToBatch(app, { batchId, userIds }) {
     statements.push(putStatement(env, `batchMembers/${batchId}_${p.id}`, { ...who, batchId, batchName: batch.name, createdAt: now }));
     for (const [collection, field, titleField, refId, product] of products) {
       if (!product) continue;
+      // A batch gives the whole course, also to someone who had bought only some modules
+      if (collection === 'enrollments') statements.push(env.DB.prepare("UPDATE docs SET data = json_remove(data, '$.modules') WHERE collection = 'enrollments' AND id = ?").bind(`${p.id}_${refId}`));
       // Keeps an existing grant (for example one that was paid for) as it is
       statements.push(
         env.DB.prepare('INSERT OR IGNORE INTO docs (collection, id, data, updated_at) VALUES (?, ?, ?, ?)').bind(

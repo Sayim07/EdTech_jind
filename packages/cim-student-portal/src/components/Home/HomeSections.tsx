@@ -9,7 +9,7 @@ import { useAuthStore } from '@/store/auth';
 import { getDb } from '@/backend/db';
 import { getChapterCounts } from '@/lib/questionEnvironment';
 import type { Chapter } from '@/types/types';
-import { ProductCard, bundleProduct, courseProduct, seriesProduct, type Product } from '@/components/Shop/ProductCard';
+import { ProductCard, bundleProduct, courseProduct, type Product } from '@/components/Shop/ProductCard';
 import { CountUp, Rail, Reveal } from './motion';
 
 // ------------------------------------------------------------- stats
@@ -82,26 +82,22 @@ function ProductRail({
   );
 }
 
-/** Free and paid test series, courses and bundles, each in its own scrolling row. */
+/** Courses and bundles, each in its own scrolling row. */
 export function ProductRails() {
   const courses = usePublishedCourses();
-  const series = usePublishedSeries();
   const bundles = usePublishedBundles();
 
   const c = (courses.data ?? []).map(courseProduct);
-  const s = (series.data ?? []).map(seriesProduct);
   const b = (bundles.data ?? []).map(bundleProduct);
-  const loading = courses.isLoading || series.isLoading || bundles.isLoading;
+  const loading = courses.isLoading || bundles.isLoading;
 
   const none = new Set<string>();
 
   return (
     <>
-      <ProductRail title="Free test series" blurb="Timed MCQ tests with rank and a full report. No payment needed." products={s.filter((p) => p.price === 0)} loading={loading} seeAll="/test-series?price=free" ownedKeys={none} />
       <ProductRail title="Free courses" blurb="Start learning today. Videos, notes and assignments." products={c.filter((p) => p.price === 0)} loading={loading} seeAll="/courses?price=free" ownedKeys={none} />
-      <ProductRail title="Proctored test series" blurb="Exam-hall conditions with marking like the real paper." products={s.filter((p) => p.price > 0)} loading={loading} seeAll="/test-series?price=paid" ownedKeys={none} />
-      <ProductRail title="Bundles that save money" blurb="A course and its test series together at one price." products={b} loading={loading} seeAll="/bundles" ownedKeys={none} />
-      <ProductRail title="Paid courses" blurb="Full video courses with locked PDFs and graded assignments." products={c.filter((p) => p.price > 0)} loading={loading} seeAll="/courses?price=paid" ownedKeys={none} />
+      <ProductRail title="Bundles that save money" blurb="Courses together at one price." products={b} loading={loading} seeAll="/bundles" ownedKeys={none} />
+      <ProductRail title="Diploma courses" blurb="Buy the full course, or one module at a time." products={c.filter((p) => p.price > 0)} loading={loading} seeAll="/courses?price=paid" ownedKeys={none} />
     </>
   );
 }

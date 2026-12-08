@@ -35,7 +35,7 @@ id = "00000000000000000000000000000000"
 
 [env.production]
 name = "cimindia-platform"
-vars = { ALLOWED_ORIGINS = "", APP_DOWNLOAD_URL = "" }
+vars = { ALLOWED_ORIGINS = "", APP_DOWNLOAD_URL = "https://cimindia-platform.singhveeta.workers.dev/api/files/site/cim-india.apk" }
 
 # The database and storage of the new site.
 [[env.production.d1_databases]]

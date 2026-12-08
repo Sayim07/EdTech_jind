@@ -26,7 +26,7 @@ import { Field, NativeSelect } from '@/components/ui/kit';
 const TYPES: { type: LessonType; icon: typeof PlayCircle; hint: string }[] = [
   { type: 'video', icon: PlayCircle, hint: 'Unlisted YouTube link' },
   { type: 'audio', icon: Headphones, hint: 'Recording or podcast' },
-  { type: 'slides', icon: Presentation, hint: 'PowerPoint file' },
+  { type: 'slides', icon: Presentation, hint: 'PDF or PowerPoint' },
   { type: 'image', icon: ImageIcon, hint: 'Infographic picture' },
   { type: 'pdf', icon: FileText, hint: 'Locked PDF notes' },
   { type: 'assignment', icon: ClipboardList, hint: 'Students upload work' },
@@ -37,7 +37,7 @@ const TYPES: { type: LessonType; icon: typeof PlayCircle; hint: string }[] = [
 /** Lesson types that are one uploaded file */
 const MEDIA: Partial<Record<LessonType, { label: string; accept: string; ending: RegExp }>> = {
   audio: { label: 'Audio file', accept: '.mp3,.m4a,audio/*', ending: /\.(mp3|m4a|aac|ogg|wav)$/i },
-  slides: { label: 'PowerPoint file', accept: '.pptx', ending: /\.pptx$/i },
+  slides: { label: 'Slides (PDF works on website and app)', accept: '.pdf,.pptx', ending: /\.(pdf|pptx)$/i },
   image: { label: 'Infographic', accept: 'image/png,image/jpeg,image/webp', ending: /\.(png|jpe?g|webp)$/i },
 };
 
@@ -193,9 +193,12 @@ export default function LessonDialog({
 
       if (kind) {
         body = { filePath: keep, fileName: content?.fileName };
+        if (form.type === 'slides' && keep && content?.pdfPath) body.pdfPath = content.pdfPath;
         if (media) {
           const up = await uploadCourseFile(courseId, id, media);
           body = { filePath: up.path, fileName: up.name };
+          // The apps show slides from a PDF
+          if (form.type === 'slides' && /\.pdf$/i.test(media.name)) body.pdfPath = up.path;
         }
       }
 
@@ -342,8 +345,8 @@ export default function LessonDialog({
                   <Input id="lesson-marks" type="number" min={1} className="h-11" value={form.maxMarks} onChange={(e) => set('maxMarks', e.target.value)} />
                 </Field>
               </div>
-              <Field label="Question paper or attachment" hint="Optional file students can download with the assignment.">
-                <FilePicker label="Attach a file" accept=".pdf,image/*,.doc,.docx,.zip" file={attachment} existing={content?.attachmentName} onPick={setAttachment} />
+              <Field label="Question paper or attachment" hint="Optional PDF or picture. Students read it on screen; it cannot be downloaded.">
+                <FilePicker label="Attach a file" accept=".pdf,image/png,image/jpeg,image/webp" file={attachment} existing={content?.attachmentName} onPick={setAttachment} />
               </Field>
             </>
           )}

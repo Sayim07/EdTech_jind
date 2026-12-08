@@ -48,6 +48,10 @@ export interface Course {
   earlyUntil?: number | null;
   /** Days of access after joining. Empty means for ever. */
   validityDays?: number | null;
+  /** Who issues certificates: the site as soon as the work is done, or the institute by hand */
+  certificateMode?: 'auto' | 'manual';
+  /** Take what was paid for modules off the full course price */
+  upgradeCredit?: boolean;
   ownerId?: string;
   facultyIds?: string[];
   createdAt: number;
@@ -58,6 +62,10 @@ export interface Section {
   id: string;
   title: string;
   order: number;
+  /** Rupees for this module alone; 0 or missing means it is not sold on its own */
+  price?: number;
+  /** Heading the module sits under, e.g. "Origin of Food" */
+  group?: string;
 }
 
 export interface Lesson {
@@ -103,6 +111,8 @@ export interface Enrollment {
   source: EnrollmentSource;
   expiresAt?: number | null;
   orderId?: string | null;
+  /** Ids of the modules bought one by one. Missing or null: the whole course */
+  modules?: string[] | null;
   createdAt: number;
 }
 

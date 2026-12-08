@@ -20,6 +20,7 @@ import AssignmentLesson from '@/components/Course/AssignmentLesson';
 import TestLesson from '@/components/Course/TestLesson';
 import { AudioLesson, ImageLesson, SlidesLesson } from '@/components/Course/MediaLessons';
 import LessonExtras from '@/components/Course/LessonExtras';
+import Certificates from '@/components/Course/Certificates';
 
 export default function Learn() {
   const { courseId, lessonId } = useParams();
@@ -33,7 +34,8 @@ export default function Learn() {
 
   const lessons = useMemo(() => (outline.data ? orderedLessons(outline.data) : []), [outline.data]);
   const enrolled = !!enrollment.data;
-  const canOpen = (l: { isFreePreview: boolean }) => enrolled || l.isFreePreview;
+  const modules = enrollment.data?.modules;
+  const canOpen = (l: { isFreePreview: boolean; sectionId: string }) => l.isFreePreview || (enrolled && (!modules || modules.includes(l.sectionId)));
 
   const current = lessons.find((l) => l.id === lessonId);
   const index = current ? lessons.indexOf(current) : -1;
@@ -142,7 +144,8 @@ export default function Learn() {
                 />
               )}
 
-              {current.type === 'slides' && content.data.filePath && <SlidesLesson key={current.id} path={content.data.filePath} watermark={user.email} />}
+              {current.type === 'slides' && content.data.pdfPath && <SecurePdfViewer key={current.id} path={content.data.pdfPath} watermark={user.email} />}
+              {current.type === 'slides' && !content.data.pdfPath && content.data.filePath && <SlidesLesson key={current.id} path={content.data.filePath} watermark={user.email} />}
 
               {current.type === 'image' && content.data.filePath && <ImageLesson key={current.id} path={content.data.filePath} title={current.title} watermark={user.email} />}
 
@@ -179,9 +182,10 @@ export default function Learn() {
               courseTitle={course.data.title}
               lessonId={current.id}
               lessonTitle={current.title}
-              finished={lessons.length > 0 && lessons.every((x) => completed[x.id])}
             />
           )}
+
+          {accessible && enrolled && <Certificates courseId={courseId!} done={lessons.filter((x) => completed[x.id]).length} />}
 
           {/* Lesson controls */}
           {accessible && (

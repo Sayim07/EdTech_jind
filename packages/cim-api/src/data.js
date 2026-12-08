@@ -7,6 +7,7 @@ import { isAdmin, isTeacher } from './roles.js';
 import { pingDevices } from './push.js';
 import { afterQuestionWrites } from './questions.js';
 import { sendMail, siteLink } from './mail.js';
+import { settleCertificates } from './fn/school.js';
 
 const PAGE = 500;
 export const MAX_OPS = 20; // keeps one request inside the free plan's query allowance
@@ -114,7 +115,11 @@ export async function dbWrite(app, request) {
     }
 
     if (!(await canWrite(ctx, kind, parts, before, after))) throw denied(user);
-    if (collection === 'contacts' && kind === 'create') await rateLimit(env, `contact:${request.headers.get('CF-Connecting-IP') || 'local'}`, 5, 60 * 60 * 1000);
+    if (collection === 'contacts' && kind === 'create') {
+      await rateLimit(env, `contact:${request.headers.get('CF-Connecting-IP') || 'local'}`, 5, 60 * 60 * 1000);
+      // Stamped after the check, so a visitor cannot choose them
+      Object.assign(after, { status: 'new', createdAt: Date.now() });
+    }
 
     if (collection === 'applications' && kind === 'create') await rateLimit(env, `apply:${request.headers.get('CF-Connecting-IP') || 'local'}`, 5, 60 * 60 * 1000);
 
@@ -143,6 +148,15 @@ export async function dbWrite(app, request) {
   const questions = changes.filter((c) => c.collection === 'questions');
   if (questions.length) await afterQuestionWrites(env, questions);
   changes.forEach((c) => notify(app, request, c));
+  // A finished lesson or a checked assignment may have earned a certificate
+  const earned = new Map();
+  for (const { collection, before, after } of changes) {
+    const finished = collection === 'progress' && after && JSON.stringify(after.completed || {}) !== JSON.stringify(before?.completed || {});
+    const checked = collection === 'submissions' && after?.status === 'graded' && before?.status !== 'graded';
+    if (finished || checked) earned.set(`${after.userId}_${after.courseId}`, after);
+  }
+  // The work is already saved, so a problem here must not turn it into an error
+  for (const work of [...earned.values()].slice(0, 3)) await settleCertificates(app, work.userId, work.courseId).catch((e) => console.error('certificate', e));
   return { ok: true };
 }
 
@@ -154,6 +168,7 @@ function notify(app, request, { collection, before, after, kind }) {
       name: 'CIM India team',
       subject: `Website message from ${after.name || 'a visitor'}`,
       message: `${after.message}\n\nEmail: ${after.email || '-'}  Phone: ${after.contact || '-'}`,
+      link: siteLink(env, request, '/admin/enquiries'),
     });
   }
   if (collection === 'applications' && kind === 'create') {

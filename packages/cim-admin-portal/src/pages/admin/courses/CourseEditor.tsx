@@ -12,6 +12,7 @@ import { Card, Field, NativeSelect, PageHeader } from '@/components/ui/kit';
 import CurriculumBuilder from './CurriculumBuilder';
 import SellingCard from '../school/SellingCard';
 import { panelPath } from '@/lib/panel';
+import CertificatesWaiting from './CertificatesWaiting';
 
 const schema = z.object({
   title: z.string().trim().min(3, 'Give the course a title'),
@@ -24,6 +25,8 @@ const schema = z.object({
   price: z.number({ error: 'Enter a price (0 for free)' }).min(0),
   mrp: z.number({ error: 'Enter a list price (0 to hide it)' }).min(0),
   status: z.enum(['draft', 'published']),
+  certificateMode: z.enum(['auto', 'manual']),
+  upgradeCredit: z.enum(['yes', 'no']),
 });
 type Values = z.infer<typeof schema>;
 
@@ -34,10 +37,12 @@ const DEFAULTS: Values = {
   category: 'Management',
   level: 'Class 11',
   language: 'English',
-  instructor: 'Surajit Sir',
+  instructor: '',
   price: 0,
   mrp: 0,
   status: 'draft',
+  certificateMode: 'manual',
+  upgradeCredit: 'no',
 };
 
 export default function CourseEditor() {
@@ -76,6 +81,8 @@ export default function CourseEditor() {
       price: course.price,
       mrp: course.mrp,
       status: course.status,
+      certificateMode: course.certificateMode ?? 'auto',
+      upgradeCredit: course.upgradeCredit ? 'yes' : 'no',
     });
     setCoverUrl(course.coverUrl);
   }, [course, reset]);
@@ -101,6 +108,7 @@ export default function CourseEditor() {
     try {
       const id = await saveCourse({
         ...values,
+        upgradeCredit: values.upgradeCredit === 'yes',
         subtitle: values.subtitle || undefined,
         coverUrl,
         id: isNew ? undefined : courseId,
@@ -193,6 +201,18 @@ export default function CourseEditor() {
                 <option value="published">Live (visible)</option>
               </NativeSelect>
             </Field>
+            <Field label="Certificates" htmlFor="certificateMode" hint="One for each module and one for the whole course.">
+              <NativeSelect id="certificateMode" {...register('certificateMode')}>
+                <option value="manual">I issue them myself</option>
+                <option value="auto">Issued automatically when the work is done</option>
+              </NativeSelect>
+            </Field>
+            <Field label="Upgrading from modules" htmlFor="upgradeCredit" hint="For a student who bought modules and then takes the full course.">
+              <NativeSelect id="upgradeCredit" {...register('upgradeCredit')}>
+                <option value="no">They pay the full course price</option>
+                <option value="yes">Take off what they already paid</option>
+              </NativeSelect>
+            </Field>
             <Field label="Price (₹)" htmlFor="price" hint="0 makes the course free to join." error={errors.price?.message}>
               <Input id="price" type="number" min={0} step={1} className="h-11" {...register('price', { valueAsNumber: true })} />
             </Field>
@@ -238,7 +258,8 @@ export default function CourseEditor() {
 
       {!isNew && (
         <div className="mt-8">
-          <CurriculumBuilder courseId={courseId} />
+          <CurriculumBuilder courseId={courseId} price={course?.price} />
+          <CertificatesWaiting courseId={courseId} />
         </div>
       )}
     </div>

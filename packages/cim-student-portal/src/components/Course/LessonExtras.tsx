@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Award, Bookmark, MessagesSquare, NotebookPen } from 'lucide-react';
+import { Bookmark, MessagesSquare, NotebookPen } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Textarea, cn } from 'cim-atoms';
 import { ChatThread } from 'cim-atoms/connected/chat';
@@ -17,7 +17,6 @@ interface Props {
   courseTitle: string;
   lessonId: string;
   lessonTitle: string;
-  finished: boolean;
 }
 
 const fail = (e: unknown) => toast.error(e instanceof Error ? e.message : 'That did not work');
@@ -32,8 +31,8 @@ function NoteBox({ saved, onSave, busy }: { saved: string; onSave: (text: string
   );
 }
 
-/** Under each lesson: bookmark, private notes, doubts for teachers and classmates, certificate. */
-export default function LessonExtras({ courseId, courseTitle, lessonId, lessonTitle, finished }: Props) {
+/** Under each lesson: bookmark, private notes, doubts for teachers and classmates. */
+export default function LessonExtras({ courseId, courseTitle, lessonId, lessonTitle }: Props) {
   const user = useAuthStore((s) => s.user)!;
   const qc = useQueryClient();
   const [tab, setTab] = useState<'' | 'notes' | 'doubts'>('');
@@ -49,24 +48,11 @@ export default function LessonExtras({ courseId, courseTitle, lessonId, lessonTi
     },
     onError: fail,
   });
-  const claim = useMutation({
-    mutationFn: () => rpc<{ code: string }>('claimCertificate', { courseId }),
-    onSuccess: (r) => window.location.assign(`/verify/${r.code}`),
-    onError: fail,
-  });
-
   if (user.role !== 'student') return null;
   const marked = !!note.data?.bookmarked;
 
   return (
     <div className="mt-4">
-      {finished && (
-        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-success/40 bg-success/10 p-4">
-          <Award className="h-6 w-6 text-success" />
-          <p className="flex-1 text-sm font-semibold">You finished every lesson in this course.</p>
-          <Button className="h-10" loading={claim.isPending} onClick={() => claim.mutate()}>Get certificate</Button>
-        </div>
-      )}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" className="h-10" aria-pressed={marked} disabled={note.isLoading} onClick={() => save.mutate({ bookmarked: !marked })}>
           <Bookmark className={cn(marked && 'fill-primary text-primary')} /> {marked ? 'Saved' : 'Save lesson'}

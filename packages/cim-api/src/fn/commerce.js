@@ -9,7 +9,7 @@
 import { HttpError, hmac, sameString } from '../http.js';
 import { getDoc, newId, putStatement, queryDocs, setDoc, updateDoc } from '../store.js';
 import { sendMail, siteLink } from '../mail.js';
-import { hasCourse, hasSeriesGrant, nextInvoiceNo, noticeStatement, siteSettings } from '../access.js';
+import { active, hasSeriesGrant, nextInvoiceNo, opens, noticeStatement, siteSettings } from '../access.js';
 import { grantStatements } from './office.js';
 
 const razorpayKeys = (env) => (env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET ? { keyId: env.RAZORPAY_KEY_ID, keySecret: env.RAZORPAY_KEY_SECRET } : null);
@@ -32,6 +32,15 @@ async function loadProduct(env, kind, refId, user) {
     if (fee.status === 'paid') throw new HttpError(409, 'This fee is already paid.', 'already-exists');
     return { id: String(refId), title: fee.title, price: fee.amount, studentId: fee.userId };
   }
+  // One module of a course, written "courseId:sectionId"
+  if (kind === 'module') {
+    const [courseId, sectionId, extra] = String(refId || '').split(':');
+    if (!courseId || !sectionId || extra !== undefined || `${courseId}${sectionId}`.includes('/')) throw new HttpError(400, 'Unknown product.');
+    const course = await getDoc(env, `courses/${courseId}`);
+    const section = course?.status === 'published' ? await getDoc(env, `courses/${courseId}/sections/${sectionId}`) : null;
+    if (!section || !(Number(section.price) > 0)) throw new HttpError(404, 'This module is not sold on its own.');
+    return { id: String(refId), title: `${course.title}: ${section.title}`, price: section.price, courseId, sectionId };
+  }
   const collection = COLLECTION[kind];
   if (!collection || !refId || String(refId).includes('/')) throw new HttpError(400, 'Unknown product.');
   const data = await getDoc(env, `${collection}/${refId}`);
@@ -42,7 +51,11 @@ async function loadProduct(env, kind, refId, user) {
 /** Does the student already own this exact product? A bundle is owned once everything in it is. */
 async function alreadyOwns(env, uid, kind, product) {
   if (kind === 'fee') return false;
-  if (kind === 'course') return hasCourse(env, uid, product.id);
+  if (kind === 'course') {
+    const grant = await getDoc(env, `enrollments/${uid}_${product.id}`);
+    return active(grant) && !grant.modules;
+  }
+  if (kind === 'module') return opens(await getDoc(env, `enrollments/${uid}_${product.courseId}`), product.sectionId);
   if (kind === 'series') return hasSeriesGrant(env, uid, product.id);
   const items = product.items || [];
   for (const item of items) if (!(await alreadyOwns(env, uid, item.kind, { id: item.refId }))) return false;
@@ -121,19 +134,41 @@ async function fulfill(app, orderId, paymentId) {
   });
 }
 
+/** For a course that allows it: what this student already paid for its modules comes off the full price. */
+async function upgradeCredit(env, userId, course) {
+  if (!course.upgradeCredit) return { credit: 0, creditOrders: [] };
+  const grant = await getDoc(env, `enrollments/${userId}_${course.id}`);
+  if (!active(grant) || !grant.modules) return { credit: 0, creditOrders: [] };
+  let credit = 0;
+  const creditOrders = [];
+  for (const orderId of new Set(Object.values(grant.moduleOrders || {}).filter(Boolean))) {
+    const order = await getDoc(env, `orders/${orderId}`);
+    // Only money actually received, so a coupon or a free grant earns nothing back
+    if (order?.status === 'paid' && order.amount > 0) {
+      credit += order.amount;
+      creditOrders.push(orderId);
+    }
+  }
+  return { credit, creditOrders };
+}
+
 async function priced(env, { kind, refId, couponCode }, user) {
   const product = await loadProduct(env, kind, refId, user);
   const early = product.earlyPrice != null && product.earlyUntil > Date.now();
   const subtotal = Math.max(0, Number(early ? product.earlyPrice : product.price) || 0);
-  const { discount, couponCode: applied, referrerId } = await priceCoupon(env, kind === 'fee' ? null : couponCode, subtotal, user);
-  return { product, subtotal, discount, amount: subtotal - discount, couponCode: applied || null, referrerId: referrerId || null };
+  const upgrade = kind === 'course' ? await upgradeCredit(env, user.id, product) : { credit: 0, creditOrders: [] };
+  const credit = Math.min(upgrade.credit, subtotal);
+  // A coupon works on what is left to pay
+  const { discount, couponCode: applied, referrerId } = await priceCoupon(env, kind === 'fee' ? null : couponCode, subtotal - credit, user);
+  return { product, subtotal, credit, creditOrders: credit ? upgrade.creditOrders : [], discount, amount: subtotal - credit - discount, couponCode: applied || null, referrerId: referrerId || null };
 }
 
 /** What the student will pay, with a coupon applied, before they commit. */
 export async function previewPrice(app, data) {
   const user = requireUser(app);
-  const { product, referrerId, ...price } = await priced(app.env, data, user);
+  const { product, referrerId, creditOrders, ...price } = await priced(app.env, data, user);
   void referrerId;
+  void creditOrders;
   return { ...price, title: product.title };
 }
 
@@ -142,7 +177,7 @@ export async function createOrder(app, data) {
   const { env } = app;
   // Parents may only pay a linked child's fees
   if (user.role !== 'student' && !(user.role === 'parent' && data.kind === 'fee')) throw new HttpError(403, 'Buy from a student account.');
-  const { product, subtotal, discount, amount, couponCode, referrerId } = await priced(env, data, user);
+  const { product, subtotal, credit, creditOrders, discount, amount, couponCode, referrerId } = await priced(env, data, user);
   if (await alreadyOwns(env, user.id, data.kind, product)) throw new HttpError(409, 'You already have this.', 'already-exists');
 
   const orderId = newId();
@@ -158,8 +193,10 @@ export async function createOrder(app, data) {
     ...(owner.id !== user.id ? { paidBy: user.id, paidByName: user.name || user.email } : {}),
     items: [{ kind: data.kind, refId: product.id, title: product.title, price: subtotal }],
     subtotal,
-    discount,
+    // On the invoice the credit is part of the discount
+    discount: discount + credit,
     amount,
+    ...(credit ? { upgradeCredit: credit, creditOrders } : {}),
     ...(couponCode ? { couponCode } : {}),
     ...(referrerId ? { referrerId } : {}),
     createdAt: Date.now(),

@@ -1,4 +1,5 @@
 import { Headphones, Image as ImageIcon, Presentation } from 'lucide-react';
+import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { BookOpen, CheckCircle2, ClipboardList, FileText, ListChecks, Lock, PlayCircle } from 'lucide-react';
 import { Badge, cn } from 'cim-atoms';
@@ -25,6 +26,8 @@ interface Props {
   canOpen: (lesson: Lesson) => boolean;
   /** Link every lesson to the course page instead of the player (used before enrolling) */
   previewMode?: boolean;
+  /** Price or buy button of a module */
+  moduleAction?: (section: Section) => ReactNode;
 }
 
 export default function CurriculumList({
@@ -35,19 +38,25 @@ export default function CurriculumList({
   currentId,
   canOpen,
   previewMode,
+  moduleAction,
 }: Props) {
   return (
     <div className="space-y-3">
-      {sections.map((section) => {
+      {sections.map((section, index) => {
         const list = lessons.filter((l) => l.sectionId === section.id);
         const done = list.filter((l) => completed[l.id]).length;
         return (
-          <section key={section.id} className="overflow-hidden rounded-lg border border-border bg-card">
-            <header className="flex items-center justify-between gap-2 bg-muted/50 px-4 py-3">
+          <Fragment key={section.id}>
+          {section.group && section.group !== sections[index - 1]?.group && (
+            <p className="pt-3 text-xs font-bold uppercase tracking-widest text-primary">{section.group}</p>
+          )}
+          <section className="overflow-hidden rounded-lg border border-border bg-card">
+            <header className="flex flex-wrap items-center justify-between gap-2 bg-muted/50 px-4 py-3">
               <h3 className="font-semibold">{section.title}</h3>
               <span className="shrink-0 text-xs text-muted-foreground">
                 {previewMode ? `${list.length} lessons` : `${done}/${list.length}`}
               </span>
+              {moduleAction?.(section)}
             </header>
             <ul className="divide-y divide-border">
               {list.map((lesson) => {
@@ -97,6 +106,7 @@ export default function CurriculumList({
               })}
             </ul>
           </section>
+          </Fragment>
         );
       })}
     </div>

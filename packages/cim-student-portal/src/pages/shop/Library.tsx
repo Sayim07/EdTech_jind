@@ -27,7 +27,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'free', label: 'Free' },
   { id: 'paid', label: 'Paid' },
   { id: 'course', label: 'Courses' },
-  { id: 'series', label: 'Test series' },
   { id: 'bundle', label: 'Bundles' },
   { id: 'orders', label: 'Orders' },
 ];
@@ -112,7 +111,7 @@ export default function Library() {
   return (
     <div className="py-6 sm:py-8">
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">My library</h1>
-      <p className="mt-1 text-muted-foreground">Everything you have joined or bought: free and paid courses, test series and bundles.</p>
+      <p className="mt-1 text-muted-foreground">Everything you have joined or bought: full courses, single modules and bundles.</p>
 
       <div className="mt-6 flex gap-2 overflow-x-auto" role="tablist" aria-label="Library">
         {TABS.map((t) => (
@@ -178,7 +177,7 @@ export default function Library() {
             {!loading && shown.length === 0 && (
               <div className="rounded-lg border border-dashed border-border p-12 text-center">
                 <p className="font-medium">{entries.length === 0 ? 'Your library is empty' : 'Nothing here yet'}</p>
-                <p className="mt-1 text-sm text-muted-foreground">Join a free course or test series to get started.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Join a course to get started.</p>
                 <Button asChild className="mt-5 h-11 px-6">
                   <Link to="/explore?price=free">Browse free</Link>
                 </Button>

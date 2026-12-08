@@ -15,13 +15,11 @@ interface Saved {
 
 const GROUPS = [
   {
-    title: 'Email (EmailJS)',
-    text: 'In EmailJS, also open Account → Security and allow API requests from non-browser applications.',
+    title: 'Email (Resend)',
+    text: 'In Resend, first verify your domain, then make an API key. Do not save these until the domain shows Verified: new students must confirm their email once email is on.',
     fields: [
-      ['EMAILJS_SERVICE_ID', 'Service ID'],
-      ['EMAILJS_TEMPLATE_ID', 'Template ID'],
-      ['EMAILJS_PUBLIC_KEY', 'Public key'],
-      ['EMAILJS_PRIVATE_KEY', 'Private key'],
+      ['RESEND_API_KEY', 'Resend API key'],
+      ['MAIL_FROM', 'Send from (for example noreply@cimindia.co.in)'],
     ],
   },
   {
@@ -68,7 +66,7 @@ export default function Connections() {
     mutationFn: () => rpc<{ to: string; status: string }>('testMail', { to }),
     onSuccess: ({ to: sentTo, status }) => {
       if (status === 'sent') setAnswer(`Sent to ${sentTo}. Look in the inbox and the spam folder.`);
-      else if (status === 'not set up') setAnswer('Fill in all four EmailJS values first, then save.');
+      else if (status === 'not set up') setAnswer('Fill in the Resend key and the "send from" address first, then save.');
       else setAnswer(`Not sent. The email service answered: ${status}`);
     },
     onError: failed,

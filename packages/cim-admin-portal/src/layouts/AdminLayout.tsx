@@ -54,8 +54,9 @@ const QUESTION_BANK_SUBJECTS: readonly string[] = SUBJECTS;
 const NAV: NavItem[] = [
   { to: '', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/courses', label: 'Courses', icon: BookOpen },
-  { to: '/test-series', label: 'Test series', icon: ClipboardList },
+  { to: '/test-series', label: 'Exams', icon: ClipboardList },
   { to: '/bundles', label: 'Bundles', icon: Package },
+  { to: '/enquiries', label: 'Enquiries', icon: MessageSquare },
   { to: '/students', label: 'Students', icon: Users },
   { to: '/batches', label: 'Batches', icon: GraduationCap },
   { to: '/chat', label: 'Chat', icon: MessagesSquare },
@@ -71,7 +72,6 @@ const NAV: NavItem[] = [
   { to: '/papers', label: 'Past papers', icon: FileText },
   { to: '/feedbacks', label: 'Reported questions', icon: Flag },
   { to: '/applications', label: 'Applications', icon: Inbox },
-  { to: '/messages', label: 'Messages', icon: MessageSquare },
   { to: '/proctoring', label: 'Proctoring', icon: Camera },
   { to: '/payments', label: 'Orders', icon: CreditCard, also: ['/invoices'] },
   { to: '/fees', label: 'Fees', icon: IndianRupee },
@@ -103,11 +103,11 @@ function titleFor(pathname: string) {
   if (clean.startsWith('/submissions')) return 'Assignments';
   if (clean.startsWith('/feedbacks')) return 'Reported questions';
   if (clean.startsWith('/applications')) return 'Applications';
-  if (clean.startsWith('/messages')) return 'Messages';
+  if (clean.startsWith('/enquiries') || clean.startsWith('/messages')) return 'Enquiries';
   if (clean.startsWith('/payments')) return 'Orders and revenue';
   if (clean.startsWith('/test-series/new')) return 'New test series';
   if (clean.startsWith('/test-series/')) return 'Edit test series';
-  if (clean.startsWith('/test-series')) return 'Test series';
+  if (clean.startsWith('/test-series')) return 'Exams';
   if (clean.startsWith('/bundles')) return 'Bundles';
   if (clean.startsWith('/coupons')) return 'Coupons';
   if (clean.startsWith('/proctoring')) return 'Proctoring';

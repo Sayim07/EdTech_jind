@@ -12,7 +12,7 @@ import { HttpError, sha256 } from '../http.js';
 import { getDoc, getMany, newId, putStatement, queryDocs, setDoc, updateDoc } from '../store.js';
 import { can, isTeacher } from '../roles.js';
 import { gradeAnswer } from '../grading.js';
-import { hasCourse, hasSeriesGrant } from '../access.js';
+import { hasCourse, hasLesson, hasSeriesGrant } from '../access.js';
 import { sendMail, siteLink } from '../mail.js';
 import { shuffle } from './exam.js';
 
@@ -43,8 +43,8 @@ async function hasAccess(env, { uid, seriesId, testId, test, courseId, staff }) 
   if (await hasSeriesGrant(env, uid, seriesId)) return true;
   // A test placed inside a course the student has joined
   if (courseId && (await hasCourse(env, uid, courseId))) {
-    const lessons = await queryDocs(env, `courses/${courseId}/content`, { where: [['testId', '==', testId]], limit: 1 });
-    return lessons.length > 0;
+    const lessons = await queryDocs(env, `courses/${courseId}/content`, { where: [['testId', '==', testId]], limit: 5 });
+    for (const lesson of lessons) if (await hasLesson(env, uid, courseId, lesson.id)) return true;
   }
   return false;
 }

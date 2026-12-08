@@ -416,17 +416,30 @@ class PdfView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
         height: MediaQuery.sizeOf(context).height * 0.65,
-        child: FutureBuilder<String>(
-          future: api.fileUrl(path),
+        child: FutureBuilder(
+          future: api.fileBytes(path),
           builder: (context, snap) {
             if (snap.hasError) return Empty('${snap.error}');
             if (!snap.hasData) return const Center(child: CircularProgressIndicator());
             return Stack(children: [
-              PdfViewer.uri(Uri.parse(snap.data!)),
+              PdfViewer.data(snap.data!, sourceName: path),
               Positioned.fill(child: Watermark(watermark)),
             ]);
           },
         ),
+      );
+}
+
+/// A course document or picture on its own page.
+class DocumentPage extends StatelessWidget {
+  const DocumentPage({super.key, required this.path, required this.title});
+  final String path, title;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: path.toLowerCase().endsWith('.pdf')
+            ? PdfView(path: path, watermark: api.me?.email ?? '')
+            : SingleChildScrollView(child: ImageView(path: path, watermark: api.me?.email ?? '')),
       );
 }
 
@@ -534,10 +547,7 @@ class _AssignmentViewState extends State<AssignmentView> {
             if (widget.content['maxMarks'] != null) Text('Marks: ${widget.content['maxMarks']}', style: const TextStyle(color: muted)),
             if (attachment != null && attachment.isNotEmpty)
               TextButton.icon(
-                onPressed: () => attempt(context, () async {
-                  final url = await api.fileUrl(attachment);
-                  if (context.mounted) await openLink(context, url);
-                }),
+                onPressed: () => open(context, DocumentPage(path: attachment, title: 'Question file')),
                 icon: const Icon(Icons.attach_file),
                 label: const Text('Open the question file'),
               ),

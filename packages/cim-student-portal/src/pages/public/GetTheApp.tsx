@@ -13,7 +13,7 @@ const TABS: { id: Device; label: string; Icon: typeof Apple }[] = [
 
 const HELP = [
   ['Which one is mine?', 'The tab for the device you are using is already open. Samsung, Xiaomi, Vivo, Oppo, Realme, OnePlus and Pixel phones are Android. iPhone and iPad have their own tab.'],
-  ['I cannot see “Add to Home Screen” on my iPhone', 'Open cimindia.co.in in Safari itself, not inside WhatsApp, Instagram or another app. Then tap Share and scroll down the list.'],
+  ['I cannot see “Add to Home Screen” on my iPhone', `Open ${window.location.host} in Safari itself, not inside WhatsApp, Instagram or another app. Then tap Share and scroll down the list.`],
   ['Do I need a new account?', 'No. Log in with the same email and password everywhere.'],
   ['Does it work without internet?', 'Tests, videos and chat need a connection.'],
 ];
@@ -84,7 +84,7 @@ export default function GetTheApp() {
                 <p className="text-sm text-muted-foreground">The Android app is coming soon. Until then, add CIM India to your home screen:</p>
                 {installButton}
                 <Steps>
-                  <li>Open cimindia.co.in in Chrome.</li>
+                  <li>Open {window.location.host} in Chrome.</li>
                   <li>Tap the ⋮ menu.</li>
                   <li>Choose “Add to Home screen” or “Install app”.</li>
                 </Steps>
@@ -98,7 +98,7 @@ export default function GetTheApp() {
             <h2 className="font-bold">iPhone and iPad</h2>
             <p className="text-sm text-muted-foreground">No App Store needed. Add CIM India to your home screen and it opens like an app.</p>
             <Steps>
-              <li>Open cimindia.co.in in Safari.</li>
+              <li>Open {window.location.host} in Safari.</li>
               <li>
                 Tap the Share button <Share className="inline h-4 w-4 align-text-bottom" aria-hidden />.
               </li>
@@ -114,7 +114,7 @@ export default function GetTheApp() {
             <p className="text-sm text-muted-foreground">The website works as it is. To give it its own window:</p>
             {installButton}
             <Steps>
-              <li>Open cimindia.co.in in Chrome or Edge.</li>
+              <li>Open {window.location.host} in Chrome or Edge.</li>
               <li>Click the install icon at the right of the address bar, or find “Install” in the browser menu.</li>
             </Steps>
           </>

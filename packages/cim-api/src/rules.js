@@ -1,7 +1,7 @@
 // Who may read and write what. Everything is refused unless a rule here allows it.
 import { getDoc } from './store.js';
 import { can, isAdmin, isTeacher } from './roles.js';
-import { active, manages } from './access.js';
+import { active, manages, opens } from './access.js';
 
 export function context(env, user) {
   const cache = new Map();
@@ -103,8 +103,8 @@ export async function canRead(ctx, parts, data) {
   if (root === 'courses' || root === 'testSeries') {
     const parent = await ctx.doc(`${root}/${id}`);
     if (sub === 'content') {
-      if (await ctx.enrolled(id)) return true;
       const lesson = await ctx.doc(`courses/${id}/lessons/${parts[3]}`);
+      if (user && opens(await ctx.doc(`enrollments/${user.id}_${id}`), lesson?.sectionId)) return true;
       return parent?.status === 'published' && lesson?.isFreePreview === true;
     }
     if (sub === 'paper') return false;

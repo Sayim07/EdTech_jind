@@ -64,6 +64,8 @@ export const functions = {
   overview: school.overview,
   leaderboard: school.leaderboard,
   claimCertificate: school.claimCertificate,
+  certificateStatus: school.certificateStatus,
+  certificatesDue: school.certificatesDue,
   issueCertificate: school.issueCertificate,
   verifyCertificate: school.verifyCertificate,
   parentCode: school.parentCode,

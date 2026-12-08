@@ -197,7 +197,7 @@ export default function TestReportView({ report }: { report: TestReportData }) {
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Button asChild className="h-11 px-6 font-semibold">
-          <Link to={`/test-series/${a.seriesId}`}>Back to the test series</Link>
+          <Link to={`/test-series/${a.seriesId}`}>Back to the tests</Link>
         </Button>
         <Button asChild variant="outline" className="h-11 px-6">
           <Link to="/student/library">My library</Link>

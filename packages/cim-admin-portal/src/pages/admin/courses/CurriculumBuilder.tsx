@@ -63,7 +63,7 @@ type Pending =
   | { kind: 'lesson'; lesson: Lesson }
   | null;
 
-export default function CurriculumBuilder({ courseId }: { courseId: string }) {
+export default function CurriculumBuilder({ courseId, price = 0 }: { courseId: string; price?: number }) {
   const qc = useQueryClient();
   const key = ['admin', 'curriculum', courseId];
 
@@ -78,23 +78,34 @@ export default function CurriculumBuilder({ courseId }: { courseId: string }) {
     qc.invalidateQueries({ queryKey: ['admin', 'course', courseId] });
   };
 
-  const [sectionDialog, setSectionDialog] = useState<{ id?: string; title: string } | null>(null);
+  const [sectionDialog, setSectionDialog] = useState<{ id?: string; title: string; price: string; group: string } | null>(null);
+  const saveDialog = () =>
+    sectionDialog?.title.trim() &&
+    saveSectionMut.mutate({
+      id: sectionDialog.id,
+      title: sectionDialog.title.trim(),
+      price: Math.max(0, Math.round(Number(sectionDialog.price) || 0)),
+      group: sectionDialog.group.trim(),
+    });
   const [lessonDialog, setLessonDialog] = useState<{ sectionId: string; lesson?: Lesson } | null>(null);
   const [pending, setPending] = useState<Pending>(null);
 
   const sections = data?.sections ?? [];
   const lessons = data?.lessons ?? [];
+  const priced = sections.filter((s) => (s.price ?? 0) > 0);
+  const oneByOne = priced.reduce((sum, s) => sum + s.price!, 0);
+  const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
   const nextSectionOrder = Math.max(0, ...sections.map((s) => s.order)) + 1;
   const nextLessonOrder = Math.max(0, ...lessons.map((l) => l.order)) + 1;
 
   const saveSectionMut = useMutation({
-    mutationFn: (s: { id?: string; title: string }) =>
+    mutationFn: (s: { id?: string; title: string; price: number; group: string }) =>
       saveSection(courseId, { ...s, order: s.id ? (sections.find((x) => x.id === s.id)?.order ?? 0) : nextSectionOrder }),
     onSuccess: () => {
       refresh();
       setSectionDialog(null);
     },
-    onError: () => toast.error('Could not save the section'),
+    onError: () => toast.error('Could not save the module'),
   });
 
   const move = useMutation({
@@ -134,11 +145,22 @@ export default function CurriculumBuilder({ courseId }: { courseId: string }) {
         <div>
           <h3 className="text-lg font-bold">Curriculum</h3>
           <p className="text-sm text-muted-foreground">
-            Group lessons into sections. Students see them in this order.
+            Group lessons into modules. A module with a price can be bought on its own.
           </p>
+          {priced.length > 0 && (
+            <p className="mt-1 text-sm font-semibold">
+              {price === 0
+                ? 'The course is free, so modules are not sold. Set a full course price to start selling.'
+                : priced.length < sections.length
+                  ? `${priced.length} of ${sections.length} modules have a price. Price all of them to show students what the full course saves.`
+                  : oneByOne > price
+                    ? `One by one ${inr(oneByOne)}, full course ${inr(price)}: students see a saving of ${inr(oneByOne - price)}.`
+                    : `One by one ${inr(oneByOne)}, full course ${inr(price)}: no discount. Set the full course price below ${inr(oneByOne)}.`}
+            </p>
+          )}
         </div>
-        <Button className="h-10 font-semibold" onClick={() => setSectionDialog({ title: '' })}>
-          <Plus /> Add section
+        <Button className="h-10 font-semibold" onClick={() => setSectionDialog({ title: '', price: '', group: '' })}>
+          <Plus /> Add module
         </Button>
       </div>
 
@@ -147,8 +169,8 @@ export default function CurriculumBuilder({ courseId }: { courseId: string }) {
       {!isLoading && sections.length === 0 && (
         <EmptyState
           icon={<BookOpen className="h-8 w-8" />}
-          title="No sections yet"
-          text="Add a section such as “Mechanics”, then add video lectures, PDFs and assignments to it."
+          title="No modules yet"
+          text="Add a module, then add video lectures, slides, audio and assignments to it."
         />
       )}
 
@@ -159,18 +181,19 @@ export default function CurriculumBuilder({ courseId }: { courseId: string }) {
             <section key={section.id} className="rounded-lg border border-border">
               <header className="flex items-center gap-2 bg-muted/50 px-3 py-2.5 sm:px-4">
                 <h4 className="min-w-0 flex-1 truncate font-semibold">{section.title}</h4>
+                {(section.price ?? 0) > 0 && <Badge variant="success">₹{section.price!.toLocaleString('en-IN')}</Badge>}
                 <Badge variant="outline">{list.length} lessons</Badge>
                 <div className="flex">
-                  <Button variant="ghost" className="size-9 p-0" aria-label="Move section up" disabled={si === 0} onClick={() => swapSection(si, -1)}>
+                  <Button variant="ghost" className="size-9 p-0" aria-label="Move module up" disabled={si === 0} onClick={() => swapSection(si, -1)}>
                     <ChevronUp />
                   </Button>
-                  <Button variant="ghost" className="size-9 p-0" aria-label="Move section down" disabled={si === sections.length - 1} onClick={() => swapSection(si, 1)}>
+                  <Button variant="ghost" className="size-9 p-0" aria-label="Move module down" disabled={si === sections.length - 1} onClick={() => swapSection(si, 1)}>
                     <ChevronDown />
                   </Button>
-                  <Button variant="ghost" className="size-9 p-0" aria-label="Rename section" onClick={() => setSectionDialog({ id: section.id, title: section.title })}>
+                  <Button variant="ghost" className="size-9 p-0" aria-label="Edit module" onClick={() => setSectionDialog({ id: section.id, title: section.title, price: section.price ? String(section.price) : '', group: section.group ?? '' })}>
                     <Pencil />
                   </Button>
-                  <Button variant="ghost" className="size-9 p-0 text-destructive" aria-label="Delete section" onClick={() => setPending({ kind: 'section', section })}>
+                  <Button variant="ghost" className="size-9 p-0 text-destructive" aria-label="Delete module" onClick={() => setPending({ kind: 'section', section })}>
                     <Trash2 />
                   </Button>
                 </div>
@@ -221,22 +244,32 @@ export default function CurriculumBuilder({ courseId }: { courseId: string }) {
         })}
       </div>
 
-      {/* Section name */}
+      {/* Module name, price and heading */}
       <Dialog open={!!sectionDialog} onOpenChange={(o) => !o && setSectionDialog(null)}>
         <DialogContent className="sm:max-w-md p-6">
           <DialogHeader>
-            <DialogTitle>{sectionDialog?.id ? 'Rename section' : 'New section'}</DialogTitle>
+            <DialogTitle>{sectionDialog?.id ? 'Edit module' : 'New module'}</DialogTitle>
           </DialogHeader>
-          <Input
-            autoFocus
-            className="h-11"
-            placeholder="e.g. Kinematics"
-            value={sectionDialog?.title ?? ''}
-            onChange={(e) => setSectionDialog((s) => (s ? { ...s, title: e.target.value } : s))}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && sectionDialog?.title.trim()) saveSectionMut.mutate({ ...sectionDialog, title: sectionDialog.title.trim() });
-            }}
-          />
+          {(
+            [
+              ['title', 'Module name', 'e.g. Fire and the First Kitchens', 'text'],
+              ['price', 'Price in rupees (leave empty if not sold on its own)', 'e.g. 499', 'number'],
+              ['group', 'Heading above it (optional)', 'e.g. Origin of Food', 'text'],
+            ] as const
+          ).map(([field, label, placeholder, type]) => (
+            <label key={field} className="block text-sm font-medium">
+              {label}
+              <Input
+                className="mt-1 h-11"
+                type={type}
+                min={0}
+                placeholder={placeholder}
+                value={sectionDialog?.[field] ?? ''}
+                onChange={(e) => setSectionDialog((s) => (s ? { ...s, [field]: e.target.value } : s))}
+                onKeyDown={(e) => e.key === 'Enter' && saveDialog()}
+              />
+            </label>
+          ))}
           <DialogFooter>
             <Button variant="outline" onClick={() => setSectionDialog(null)}>
               Cancel
@@ -244,7 +277,7 @@ export default function CurriculumBuilder({ courseId }: { courseId: string }) {
             <Button
               loading={saveSectionMut.isPending}
               disabled={!sectionDialog?.title.trim()}
-              onClick={() => sectionDialog && saveSectionMut.mutate({ ...sectionDialog, title: sectionDialog.title.trim() })}
+              onClick={saveDialog}
             >
               Save
             </Button>
@@ -271,11 +304,11 @@ export default function CurriculumBuilder({ courseId }: { courseId: string }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Delete {pending?.kind === 'section' ? `section “${pending.section.title}”` : `lesson “${pending?.lesson.title}”`}?
+              Delete {pending?.kind === 'section' ? `module “${pending.section.title}”` : `lesson “${pending?.lesson.title}”`}?
             </AlertDialogTitle>
             <AlertDialogDescription>
               {pending?.kind === 'section'
-                ? 'All lessons inside this section are deleted too. '
+                ? 'All lessons inside this module are deleted too. '
                 : ''}
               Students will no longer see it. This cannot be undone.
             </AlertDialogDescription>

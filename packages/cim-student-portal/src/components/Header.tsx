@@ -64,9 +64,6 @@ export function Header({ hideActionButton }: { hideActionButton?: boolean }) {
               <NavLink to="/programmes" className={navLinkClass}>
                 {t('Programmes')}
               </NavLink>
-              <NavLink to="/test-series" className={navLinkClass}>
-                {t('Test series')}
-              </NavLink>
               <NavLink to="/courses" className={navLinkClass}>
                 {t('Courses')}
               </NavLink>

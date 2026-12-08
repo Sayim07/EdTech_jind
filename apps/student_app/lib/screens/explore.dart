@@ -81,7 +81,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             title: TextField(
               onChanged: (v) => setState(() => _search = v),
               textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(hintText: 'Search courses and tests', prefixIcon: Icon(Icons.search), isDense: true),
+              decoration: const InputDecoration(hintText: 'Search courses', prefixIcon: Icon(Icons.search), isDense: true),
             ),
             bottom: const TabBar(tabs: [Tab(text: 'Courses'), Tab(text: 'Test series'), Tab(text: 'Bundles')]),
           ),

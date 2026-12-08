@@ -10,7 +10,7 @@ import { getCourse } from '@/lib/courses';
 import { confirmTestPayment, createOrder, getBundle, getSeries, previewPrice, verifyRazorpayPayment, type OrderStart } from '@/lib/shop';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-const KIND_LABEL = { course: 'Course', series: 'Test series', bundle: 'Bundle', fee: 'Fee' } as const;
+const KIND_LABEL = { course: 'Course', module: 'Course module', series: 'Test', bundle: 'Bundle', fee: 'Fee' } as const;
 type Kind = keyof typeof KIND_LABEL;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -44,9 +44,9 @@ export default function Checkout() {
     queryKey: ['product', kind, id],
     enabled: !!kind && !!id,
     queryFn: async () => {
-      // A fee is priced by the server; the others are read from the catalogue
-      if (kind === 'fee') {
-        const fee = await previewPrice('fee', id!);
+      // A fee or a single module is priced by the server; the others are read from the catalogue
+      if (kind === 'fee' || kind === 'module') {
+        const fee = await previewPrice(kind, id!);
         return { title: fee.title, price: fee.subtotal, status: 'published' };
       }
       if (kind === 'course') return getCourse(id!);
@@ -55,6 +55,8 @@ export default function Checkout() {
     },
   });
 
+  // What this student already paid for modules of this course, when the course takes it off
+  const upgrade = useQuery({ queryKey: ['upgrade', id], enabled: kind === 'course' && !!id, queryFn: () => previewPrice('course', id!) });
   const [code, setCode] = useState('');
   const [applied, setApplied] = useState<{ discount: number; amount: number; couponCode?: string | null } | null>(null);
   const [couponError, setCouponError] = useState('');
@@ -82,7 +84,8 @@ export default function Checkout() {
   const early = p.earlyPrice != null && (p.earlyUntil ?? 0) > now;
   const subtotal = early ? p.earlyPrice! : p.price;
   const discount = applied?.discount ?? 0;
-  const total = subtotal - discount;
+  const credit = upgrade.data?.credit ?? 0;
+  const total = subtotal - credit - discount;
 
   const done = () => {
     qc.invalidateQueries();
@@ -216,6 +219,12 @@ export default function Checkout() {
               <dd>{inr(subtotal)}</dd>
             </div>
             {early && <p className="text-xs text-success">Early-bird price until {new Date(p.earlyUntil!).toLocaleDateString('en-IN')}</p>}
+            {credit > 0 && (
+              <div className="flex justify-between text-success">
+                <dt>Already paid for modules</dt>
+                <dd>−{inr(credit)}</dd>
+              </div>
+            )}
             {discount > 0 && (
               <div className="flex justify-between text-success">
                 <dt>Discount</dt>
@@ -235,7 +244,7 @@ export default function Checkout() {
           )}
 
           {!testOrder && (
-            <Button className="mt-5 h-12 w-full text-base font-semibold" loading={paying} onClick={pay}>
+            <Button className="mt-5 h-12 w-full text-base font-semibold" loading={paying || upgrade.isLoading} onClick={pay}>
               {total === 0 ? 'Get it now' : `Pay ${inr(total)}`}
             </Button>
           )}

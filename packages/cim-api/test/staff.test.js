@@ -41,29 +41,29 @@ test('keys saved on the Settings page take effect, and secret ones never come ba
   assert.equal((await app.fn(admin, 'saveConfig', { values: { SITE_URL: 'http://x' } })).status, 400);
   assert.equal((await app.fn(admin, 'saveConfig', { values: { DB: 'x' } })).status, 400);
 
-  const values = { EMAILJS_SERVICE_ID: 'service_a', EMAILJS_TEMPLATE_ID: 'template_b', EMAILJS_PUBLIC_KEY: 'public_c', EMAILJS_PRIVATE_KEY: 'private-secret-1234', SITE_URL: 'https://cimindia.co.in/' };
+  const values = { RESEND_API_KEY: 'private-secret-1234', MAIL_FROM: 'noreply@cimindia.co.in', SITE_URL: 'https://cimindia.co.in/' };
   assert.equal((await app.fn(admin, 'saveConfig', { values })).status, 200);
   assert.equal((await app.call('GET', '/health')).body.mail, true);
   const seen = (await app.fn(admin, 'getConfig', {})).body.data.fields;
   assert.ok(!JSON.stringify(seen).includes('private-secret'));
-  assert.equal(seen.find((f) => f.name === 'EMAILJS_PRIVATE_KEY').ending, '1234');
+  assert.equal(seen.find((f) => f.name === 'RESEND_API_KEY').ending, '1234');
   assert.equal(seen.find((f) => f.name === 'SITE_URL').value, 'https://cimindia.co.in');
 
   const real = globalThis.fetch;
   let sent;
   globalThis.fetch = async (url, options) => {
-    sent = JSON.parse(options.body);
+    sent = options.headers.Authorization;
     return new Response('API access is disabled', { status: 403 });
   };
   try {
     const tried = (await app.fn(admin, 'testMail', { to: 'someone@k.test' })).body.data;
     assert.match(tried.status, /failed \(403\) API access is disabled/);
-    assert.equal(sent.accessToken, 'private-secret-1234');
+    assert.equal(sent, 'Bearer private-secret-1234');
     await app.settle();
   } finally {
     globalThis.fetch = real;
   }
 
-  assert.equal((await app.fn(admin, 'saveConfig', { clear: ['EMAILJS_PRIVATE_KEY'] })).status, 200);
+  assert.equal((await app.fn(admin, 'saveConfig', { clear: ['RESEND_API_KEY'] })).status, 200);
   assert.equal((await app.call('GET', '/health')).body.mail, false);
 });

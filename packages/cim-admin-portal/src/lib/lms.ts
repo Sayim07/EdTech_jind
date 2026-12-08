@@ -128,13 +128,13 @@ export async function recalcCourseStats(courseId: string): Promise<void> {
 
 export async function saveSection(
   courseId: string,
-  section: { id?: string; title: string; order: number },
+  section: { id?: string; title: string; order: number; price?: number; group?: string },
 ): Promise<string> {
   const { database, collection, doc, setDoc } = await getDb();
   const ref = section.id
     ? doc(database, 'courses', courseId, 'sections', section.id)
     : doc(collection(database, 'courses', courseId, 'sections'));
-  await setDoc(ref, { title: section.title, order: section.order }, { merge: true });
+  await setDoc(ref, { title: section.title, order: section.order, price: section.price ?? 0, group: section.group ?? '' }, { merge: true });
   return ref.id;
 }
 
@@ -306,7 +306,7 @@ export async function gradeSubmission(
   );
 }
 
-// -------------------------------------------------------------- messages
+// -------------------------------------------------------------- enquiries
 
 export interface Enquiry {
   id: string;
@@ -314,32 +314,23 @@ export interface Enquiry {
   email?: string;
   contact?: string;
   message?: string;
-}
-
-export interface QuestionFeedback {
-  id: string;
-  email?: string;
-  feedback?: string;
-  questionId?: string;
-  resolved?: boolean;
+  status?: 'new' | 'contacted' | 'enrolled' | 'closed';
+  /** What the office wrote down while following up */
+  note?: string;
   createdAt?: number;
 }
 
-export async function listMessages(): Promise<{
-  enquiries: Enquiry[];
-  feedbacks: QuestionFeedback[];
-}> {
+export async function listEnquiries(): Promise<Enquiry[]> {
   const { database, collection, getDocs } = await getDb();
-  const [c, f] = await Promise.all([
-    getDocs(collection(database, 'contacts')),
-    getDocs(collection(database, 'feedbacks')),
-  ]);
-  return {
-    enquiries: c.docs.map((d) => ({ ...(d.data() as Omit<Enquiry, 'id'>), id: d.id })),
-    feedbacks: f.docs
-      .map((d) => ({ ...(d.data() as Omit<QuestionFeedback, 'id'>), id: d.id }))
-      .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)),
-  };
+  const found = await getDocs(collection(database, 'contacts'));
+  return found.docs
+    .map((d) => ({ ...(d.data() as Omit<Enquiry, 'id'>), id: d.id }))
+    .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+}
+
+export async function saveEnquiry(id: string, changes: Pick<Enquiry, 'status' | 'note'>): Promise<void> {
+  const { database, doc, setDoc } = await getDb();
+  await setDoc(doc(database, 'contacts', id), changes, { merge: true });
 }
 
 // ------------------------------------------------------------- dashboard

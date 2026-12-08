@@ -50,7 +50,7 @@ Last updated 3 December 2026. Runs entirely on free Cloudflare Workers; Firebase
 - Own login; passwords never leave the browser as plain text; attempt limits
 - Tests, grading and payments checked on the server
 - Search by meaning (online only; on a computer it matches words)
-- Emails through EmailJS; daily clean-up of old proctoring photos
+- Emails through Resend; daily clean-up of old proctoring photos
 - Question bank: 3,222 questions, 135 chapters, 191 topics
 
 ## Limits to know
@@ -76,7 +76,7 @@ Last updated 3 December 2026. Runs entirely on free Cloudflare Workers; Firebase
   browser notifications, search by meaning, and the Android app on a phone.
 
 ## Needs you
-- EmailJS keys, Razorpay keys (test keys first)
+- Resend key and domain, Razorpay keys (test keys first)
 - About 49 old questions without a chapter: Question bank > Unmapped questions
 - Old students must be added again or sign up again (only questions were copied)
 - Check the Terms, Privacy and Refund text

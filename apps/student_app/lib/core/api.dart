@@ -132,6 +132,13 @@ class Api extends ChangeNotifier {
   /// A one-hour link to a private file.
   Future<String> fileUrl(String path) async => resolve((await post('/files-url', {'path': path}))['url'] as String);
 
+  /// A private document, read with the login so no shareable link is ever made.
+  Future<Uint8List> fileBytes(String path) async {
+    final res = await _http.get(Uri.parse('$siteUrl/api/files/${_encodePath(path)}'), headers: _headers).timeout(const Duration(seconds: 90));
+    if (res.statusCode >= 300) throw ApiError('This file could not be opened.', res.statusCode);
+    return res.bodyBytes;
+  }
+
   Future<void> upload(String path, List<int> bytes, String type) => _send('PUT', '/files/${_encodePath(path)}', bytes: bytes, type: type);
 
   // ------------------------------------------------------------- account

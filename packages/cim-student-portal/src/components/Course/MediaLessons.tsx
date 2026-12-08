@@ -38,6 +38,7 @@ export function AudioLesson({ path, startAt, onProgress, onEnded }: { path: stri
         className="w-full"
         controls
         controlsList="nodownload"
+        onContextMenu={(e) => e.preventDefault()}
         preload="metadata"
         src={url.data}
         onLoadedMetadata={(e) => {
@@ -62,7 +63,7 @@ export function ImageLesson({ path, title, watermark }: { path: string; title: s
   if (url.isError) return <Problem />;
   if (!url.data) return <Skeleton className="aspect-[4/3] w-full" />;
   return (
-    <figure className="overflow-hidden rounded-xl border border-border bg-card">
+    <figure className="overflow-hidden rounded-xl border border-border bg-card" onContextMenu={(e) => e.preventDefault()}>
       <div className="max-h-[75dvh] overflow-auto">
         <button type="button" onClick={() => setZoom(!zoom)} aria-label={zoom ? 'Fit to screen' : 'Zoom in'} className="relative block w-full" style={{ width: zoom ? '220%' : '100%' }}>
           <img src={url.data} alt={title} draggable={false} className="block w-full select-none" />

@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { key, startApp } from './helpers.mjs';
 
-const MAIL = { EMAILJS_SERVICE_ID: 's', EMAILJS_TEMPLATE_ID: 't', EMAILJS_PUBLIC_KEY: 'p', EMAILJS_PRIVATE_KEY: 'q', DEV: 'false' };
+const MAIL = { RESEND_API_KEY: 'k', MAIL_FROM: 'noreply@a.test', DEV: 'false' };
 
 test('a new student confirms the email first and is welcomed afterwards', async (t) => {
   const sent = [];
   t.mock.method(globalThis, 'fetch', async (_url, init) => {
-    sent.push(JSON.parse(init.body).template_params);
+    const body = JSON.parse(init.body);
+    sent.push({ subject: body.subject, link: body.text.match(/https?:\/\/\S+/)?.[0] });
     return new Response('OK');
   });
   const app = startApp(MAIL);

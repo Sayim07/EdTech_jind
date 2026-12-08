@@ -7,6 +7,8 @@ import type { Course, Lesson, LessonContent } from 'cim-atoms';
 import { useAuthStore } from '@/store/auth';
 import { useSubmission } from '@/hooks/courses';
 import { downloadUrl, submitAssignment } from '@/lib/courses';
+import SecurePdfViewer from './SecurePdfViewer';
+import { ImageLesson } from './MediaLessons';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 
@@ -67,14 +69,8 @@ export default function AssignmentLesson({ course, lesson, content, onSubmitted 
     setFile(f);
   };
 
-  const openAttachment = async () => {
-    if (!content.attachmentPath) return;
-    try {
-      window.open(await downloadUrl(content.attachmentPath), '_blank', 'noopener');
-    } catch {
-      toast.error('Could not open the attachment');
-    }
-  };
+  const [reading, setReading] = useState(false);
+  const watermark = useAuthStore((x) => x.user?.email ?? '');
 
   const openSubmission = async () => {
     if (!submission) return;
@@ -100,9 +96,20 @@ export default function AssignmentLesson({ course, lesson, content, onSubmitted 
         <p className="whitespace-pre-wrap leading-relaxed">{content.instructions}</p>
 
         {content.attachmentPath && (
-          <Button variant="outline" className="mt-4 h-10" onClick={openAttachment}>
-            <Paperclip /> {content.attachmentName || 'Download attachment'}
-          </Button>
+          <div className="mt-4">
+            <Button variant="outline" className="h-10" aria-expanded={reading} onClick={() => setReading(!reading)}>
+              <Paperclip /> {reading ? 'Close the question file' : 'Read the question file'}
+            </Button>
+            {reading && (
+              <div className="mt-3">
+                {/\.pdf$/i.test(content.attachmentPath) ? (
+                  <SecurePdfViewer path={content.attachmentPath} watermark={watermark} />
+                ) : (
+                  <ImageLesson path={content.attachmentPath} title="Question file" watermark={watermark} />
+                )}
+              </div>
+            )}
+          </div>
         )}
       </section>
 

@@ -56,11 +56,6 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/test-series" className={linkClass}>
-                Test series
-              </Link>
-            </li>
-            <li>
               <Link to="/courses" className={linkClass}>
                 Courses
               </Link>

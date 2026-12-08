@@ -9,10 +9,8 @@ import { deliver, siteLink } from './mail.js';
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export const FIELDS = {
-  EMAILJS_SERVICE_ID: {},
-  EMAILJS_TEMPLATE_ID: {},
-  EMAILJS_PUBLIC_KEY: {},
-  EMAILJS_PRIVATE_KEY: { secret: true },
+  RESEND_API_KEY: { secret: true },
+  MAIL_FROM: { check: (v) => EMAIL.test(v), wants: 'an email address on your Resend domain' },
   ADMIN_EMAIL: { check: (v) => EMAIL.test(v), wants: 'an email address' },
   SITE_URL: { check: (v) => /^https:\/\/[^\s/?#]+$/.test(v), wants: 'an address like https://cimindia.co.in, with nothing after it' },
   APP_DOWNLOAD_URL: { check: (v) => /^https:\/\/\S+$/.test(v), wants: 'a full address starting with https://' },

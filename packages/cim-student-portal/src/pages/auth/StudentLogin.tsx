@@ -1,0 +1,148 @@
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Eye, EyeOff } from 'lucide-react';
+import { Button, Input, Label } from 'cim-atoms';
+import { useAuthStore } from '@/store/auth';
+import { authErrorMessage } from '@/lib/authErrors';
+
+const schema = z.object({
+  email: z.string().min(1, 'Enter your email').email('Enter a valid email'),
+  password: z.string().min(1, 'Enter your password'),
+});
+type Values = z.infer<typeof schema>;
+
+export default function StudentLogin() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from || '/';
+
+  const { user, loading, signInWithEmail, resetPassword } = useAuthStore();
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    setError: setFieldError,
+    formState: { errors, isSubmitting },
+  } = useForm<Values>({ resolver: zodResolver(schema) });
+
+  if (!loading && user) return <Navigate to={from} replace />;
+
+  const onSubmit = async (values: Values) => {
+    setError('');
+    setInfo('');
+    try {
+      await signInWithEmail(values.email.trim(), values.password);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(authErrorMessage(err));
+    }
+  };
+
+  const onForgot = async () => {
+    setError('');
+    setInfo('');
+    const email = getValues('email').trim();
+    if (!email) {
+      setFieldError('email', { message: 'Enter your email first' });
+      return;
+    }
+    try {
+      await resetPassword(email);
+      setInfo('If an account exists for this email, a reset link is on its way.');
+    } catch (err) {
+      setError(authErrorMessage(err));
+    }
+  };
+
+  return (
+    <div>
+      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Log in</h1>
+      <p className="text-sm text-muted-foreground mt-1">
+        Welcome back. Log in to see your results and keep practising.
+      </p>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            className="h-12"
+            aria-invalid={!!errors.email}
+            {...register('email')}
+          />
+          {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Password</Label>
+            <button
+              type="button"
+              onClick={onForgot}
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Forgot password?
+            </button>
+          </div>
+          <div className="relative">
+            <Input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              className="h-12 pr-12"
+              aria-invalid={!!errors.password}
+              {...register('password')}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute inset-y-0 right-0 w-12 flex items-center justify-center text-muted-foreground hover:text-foreground"
+            >
+              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+            </button>
+          </div>
+          {errors.password && (
+            <p className="text-sm text-destructive">{errors.password.message}</p>
+          )}
+        </div>
+
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        {info && (
+          <p role="status" className="text-sm text-success">
+            {info}
+          </p>
+        )}
+
+        <Button type="submit" loading={isSubmitting} className="w-full h-12 font-semibold text-base">
+          Log in
+        </Button>
+      </form>
+
+      <p className="mt-6 text-sm text-center text-muted-foreground">
+        New to CIM India?{' '}
+        <Link
+          to="/student/sign-up"
+          state={location.state}
+          className="font-semibold text-primary hover:underline"
+        >
+          Create an account
+        </Link>
+      </p>
+    </div>
+  );
+}

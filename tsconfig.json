@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "lib": ["DOM", "ES2020"],
+    "jsx": "react-jsx",
+    "target": "ES2020",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "useDefineForClassFields": true,
+    "baseUrl": ".",
+    "paths": {
+      "cim-atoms": ["./packages/cim-atoms/src/index.ts"],
+      "cim-atoms/*": ["./packages/cim-atoms/src/*"]
+    },
+    "module": "ESNext",
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "references": [
+    { "path": "./packages/cim-atoms" },
+    { "path": "./packages/cim-student-portal" },
+    { "path": "./packages/cim-admin-portal" }
+  ],
+  "include": ["packages/*/src"]
+}

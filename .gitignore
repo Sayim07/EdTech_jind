@@ -1,0 +1,31 @@
+# Local
+.DS_Store
+*.local
+*.log*
+.yarn
+.env*
+dist
+stats.html
+.turbo
+
+# Dist
+node_modules
+
+# IDE
+.claude/
+.vscode/*
+!.vscode/extensions.json
+.idea
+yarn.lock
+
+# Question backups and service keys: never commit
+backups/
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+!.env.example
+
+# Cloudflare local state
+.wrangler/
+packages/cim-api/.import/
+.dev.vars
+dist-site/

@@ -1,0 +1,43 @@
+{
+  "name": "cim-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.13.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:student": "npm run dev --workspace=cim-student-portal",
+    "dev:admin": "npm run dev --workspace=cim-admin-portal",
+    "dev:api": "npm run api:dev --workspace=cim-api",
+    "build": "turbo run build",
+    "build:student": "npm run build --workspace=cim-student-portal",
+    "build:admin": "npm run build --workspace=cim-admin-portal",
+    "lint": "turbo run lint",
+    "test": "turbo run test:run",
+    "format": "prettier --write .",
+    "clean": "turbo run clean",
+    "db:setup": "npm run db:schema --workspace=cim-api && npm run db:import --workspace=cim-api",
+    "db:seed": "npm run db:seed --workspace=cim-api",
+    "site:build": "node scripts/build-site.mjs",
+    "site:local": "npm run site:build && npm run dev:api",
+    "cf:login": "npx wrangler@4 login",
+    "deploy:cf": "npm run site:build && npm run deploy --workspace=cim-api"
+  },
+  "devDependencies": {
+    "@eslint/compat": "^2.1.0",
+    "@eslint/js": "^10.0.1",
+    "@tanstack/redact": "^0.3.1",
+    "eslint": "^10.8.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-compiler": "^19.1.0-rc.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.6",
+    "turbo": "^2.4.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.65.0"
+  }
+}

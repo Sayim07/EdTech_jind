@@ -1,0 +1,57 @@
+name = "cimindia"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+# Set account_id after `npx wrangler login`, so a deploy can never land in another account.
+
+# Daily clean-up of old proctoring photos (2.30 am India time)
+[triggers]
+crons = ["0 21 * * *"]
+
+# Both websites, assembled by scripts/build-site.mjs.
+[assets]
+directory = "../../dist-site"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:5174"
+
+# Local development: D1 and R2 are emulated on this computer.
+[[d1_databases]]
+binding = "DB"
+database_name = "cimindia"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Files: course audio, slides and PDFs exceed KV's 25 MB value limit, so R2 is used.
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "cimindia-files"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "00000000000000000000000000000000"
+
+[env.production]
+name = "cimindia"
+vars = { ALLOWED_ORIGINS = "", APP_DOWNLOAD_URL = "https://cimindia.co.in/api/app/android" }
+
+# The ids below are filled in when the database and storage are created on the CIM Cloudflare account.
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "cimindia"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[env.production.r2_buckets]]
+binding = "BUCKET"
+bucket_name = "cimindia-files"
+
+[[env.production.kv_namespaces]]
+binding = "FILES"
+id = "00000000000000000000000000000000"
+
+[env.production.ai]
+binding = "AI"
+
+[[env.production.vectorize]]
+binding = "VECTORS"
+index_name = "cimindia-questions"

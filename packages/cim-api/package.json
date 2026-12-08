@@ -1,0 +1,17 @@
+{
+  "name": "cim-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api:dev": "wrangler dev --local --port 8787 --var DEV:true",
+    "deploy": "wrangler deploy --env production",
+    "db:schema": "wrangler d1 execute cimindia --local --file=schema.sql -y",
+    "db:import": "node scripts/import-backup.mjs --apply",
+    "db:seed": "node scripts/seed-local.mjs",
+    "test:run": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

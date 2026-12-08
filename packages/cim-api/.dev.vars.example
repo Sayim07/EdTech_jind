@@ -1,0 +1,19 @@
+# Copy to .dev.vars for local use. On Cloudflare set each with:
+#   npx wrangler secret put NAME --env production
+# Never commit real values.
+
+# EmailJS (https://dashboard.emailjs.com). In Account > Security turn on
+# "Allow EmailJS API for non-browser applications".
+EMAILJS_SERVICE_ID=
+EMAILJS_TEMPLATE_ID=
+EMAILJS_PUBLIC_KEY=
+EMAILJS_PRIVATE_KEY=
+# Where contact-form messages are sent
+ADMIN_EMAIL=
+# Public address of the site, used in links inside emails, e.g. https://cimindia.<you>.workers.dev
+SITE_URL=
+
+# Razorpay (optional until you sell)
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
